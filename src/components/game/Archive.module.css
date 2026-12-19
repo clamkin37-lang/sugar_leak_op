@@ -20,14 +20,13 @@
 }
 
 /*
- * Smaller than a page heading on a phone, where the screen is short. It is only as wide as
- * its words, so the focus ring it gets when the clock starts by keyboard hugs the title.
+ * The same size as the page heading on every other screen. It is only as wide as its
+ * words, so the focus ring it gets when the clock starts by keyboard hugs the title.
  */
 .title {
   width: fit-content;
   max-width: 100%;
   margin: 0 0 8px;
-  font-size: 20px;
   overflow-wrap: anywhere;
 }
 
@@ -200,10 +199,6 @@
   .archive {
     /* The feedback line fits on one line here. */
     --notice-room: 64px;
-  }
-
-  .title {
-    font-size: 28px;
   }
 
   .layout {
