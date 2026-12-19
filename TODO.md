@@ -77,16 +77,17 @@ Order today (Chase's call): backend first, then git, Vercel and Supabase, then t
 
 ### Redesign from the team's brief (received 2:00 PM)
 The team sent a 36 page redesign brief with approved art. For looks it replaces the "plain white site" design rules in `CLAUDE.md`.
-- [ ] Candy palette, pixel titles, rounded body font
-- [ ] Lobby: factory panorama, logo, Play, case folders with Available, In progress or Solved
-- [ ] Practice with Pip at `/practice`
-- [ ] "Compare evidence" wording and controls
-- [ ] Briefing: no draft notice, rules in a dropdown
-- [ ] Evidence archive naming
-- [ ] Hints cost 0:30 and each has a picture
-- [ ] Loading dock illustration in the vault case, uncropped
-- [ ] Search accepts PB07, PB-07 and pb 07
-- [ ] Detective titles on the leaderboard, logo as link preview, About page
+- [x] Candy palette, pixel titles, rounded body font
+- [x] Lobby: factory panorama, logo, Play, case folders with Available, In progress or Solved
+- [x] Practice with Pip at `/practice`
+- [x] "Compare evidence" wording and controls
+- [x] Briefing: no draft notice, rules in a dropdown
+- [x] Evidence archive naming
+- [x] Hints cost 0:30 and each has a picture
+- [x] Loading dock illustration in the vault case, uncropped
+- [x] Search accepts PB07, PB-07 and pb 07
+- [x] Detective titles on the leaderboard, logo as link preview, About page
+- [x] All four pieces merged at 2:35 PM: lint, typecheck, 552 tests and the build pass. Both cases replayed in a browser at 1280 and 390 wide.
 
 Not built, listed as future work: Sugar ID accounts, the 10,000 point score and its chart, untimed mode, the highlight and magnify toolbar, the five view notebook, per attempt receipts on the server, builder share links.
 
@@ -97,7 +98,7 @@ Not built, listed as future work: Sugar ID accounts, the 10,000 point score and 
 - Evidence is sealed until a run starts. `/api/case/[id]` without a run token returns only the briefing.
 - The run token also carries unlocked file ids, hint count and the right or wrong guess history (for the share row).
 - Players see how many files are still locked, but never their titles or types.
-- Search treats spaces, underscores and hyphens the same, so `PB 07` finds `PB-07`.
+- Search ignores capitals, spaces, underscores and hyphens, so `PB07`, `pb 07` and `PB-07` all match. Anything else stays an exact match.
 - Redaction answers are checked ignoring case and extra spaces. The first accepted answer in the case file is the text that gets revealed.
 - A wrong accusation does not say which answer was wrong.
 - Without `SESSION_SECRET` the game still plays (insecure fallback key) but the leaderboard refuses scores.

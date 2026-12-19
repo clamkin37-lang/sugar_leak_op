@@ -24,15 +24,6 @@ function inWords(totalSeconds: number): string {
 }
 
 /** "a, b and c" */
-function listInWords(items: string[]): string {
-  if (items.length < 2) return items.join("");
-  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
-}
-
-function lowerFirst(text: string): string {
-  return text.charAt(0).toLowerCase() + text.slice(1);
-}
-
 /**
  * The config lists badges best first, each good up to a rank. This turns that
  * into the rank range each badge covers, the same way the leaderboard hands them out.
@@ -61,7 +52,6 @@ export default function HowToPlayPage() {
     { what: "Rereading a hint", cost: "Free" },
     { what: "Searching, changing a pick, leaving a comparison", cost: "Free" },
   ];
-  const traces = listInWords(config.hintTraces.map(lowerFirst));
 
   return (
     <main className="container page">
@@ -90,7 +80,7 @@ export default function HowToPlayPage() {
           </li>
           <li>
             <strong>Search a saved clue.</strong> An exact match unseals a locked record. Capital letters do not
-            matter, and spaces, underscores and hyphens count as the same thing. Searching is free.
+            matter, and spaces, underscores and hyphens are ignored, so PB07 finds PB-07. Searching is free.
           </li>
           <li>
             <strong>Reveal a black bar.</strong> Drag a saved clue onto the bar, or tap the bar and pick the clue. A
@@ -111,7 +101,7 @@ export default function HowToPlayPage() {
 
         <h2>Hints</h2>
         <p>
-          Each case has up to {config.hintTraces.length} hints, named after candy traces: {traces}. Each one comes with
+          Each case has up to {config.hintTraces.length} hints. Each one comes with
           a picture and a nudge, and the first is the gentlest. A new hint costs {inWords(penalties.hint)}. Rereading a
           hint is free.
         </p>
@@ -189,14 +179,14 @@ export default function HowToPlayPage() {
           spaces, underscores or hyphens. There is no login and nothing personal is stored. The board keeps one row per
           device, with the best time from that device.
         </p>
-        <p>Each rank comes with a badge.</p>
+        <p>Each rank comes with a detective title.</p>
         <div className={`table-wrap ${styles.narrow}`}>
           <table className="table">
-            <caption className="visually-hidden">Badge for each rank</caption>
+            <caption className="visually-hidden">Title for each rank</caption>
             <thead>
               <tr>
                 <th scope="col">Rank</th>
-                <th scope="col">Badge</th>
+                <th scope="col">Title</th>
               </tr>
             </thead>
             <tbody>

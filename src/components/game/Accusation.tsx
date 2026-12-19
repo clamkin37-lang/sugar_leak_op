@@ -108,7 +108,7 @@ export function Accusation() {
           </button>
         </div>
         <p id={`${formId}-cost`} className="hint-text">
-          A wrong accusation costs {clock(WRONG_ACCUSATION_SEC)} and will not say which answer was off.
+          A wrong report costs {clock(WRONG_ACCUSATION_SEC)} and will not say which answer was off.
         </p>
       </form>
     </section>

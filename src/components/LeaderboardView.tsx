@@ -66,7 +66,7 @@ function BoardTable({ children }: { children: ReactNode }) {
               Penalties
             </th>
             <th scope="col" className={styles.badge}>
-              Badge
+              Title
             </th>
           </tr>
         </thead>

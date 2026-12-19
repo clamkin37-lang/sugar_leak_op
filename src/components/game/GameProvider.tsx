@@ -334,11 +334,11 @@ export function GameProvider({ tierId, children }: { tierId: string; children: R
             ? notify(
                 "good",
                 result.unlocked.length === 1
-                  ? `New file unlocked: ${result.unlocked[0].title}.`
-                  : `${result.unlocked.length} new files unlocked.`,
+                  ? `New record unsealed: ${result.unlocked[0].title}.`
+                  : `${result.unlocked.length} new records unsealed.`,
               )
             : mentions.length > 0
-              ? notify("info", `Nothing new. "${text}" is mentioned in ${mentions.length === 1 ? "1 open file" : `${mentions.length} open files`}.`)
+              ? notify("info", `Nothing new. "${text}" is mentioned in ${mentions.length === 1 ? "1 open record" : `${mentions.length} open records`}.`)
               : notify("info", "No results.");
         return {
           run: view,
@@ -481,7 +481,7 @@ export function GameProvider({ tierId, children }: { tierId: string; children: R
           sfx.play("flag-wrong");
           return {
             run: view,
-            notice: notify("bad", `The accusation does not hold up.${penaltyNote(result.addedPenaltySec)}`),
+            notice: notify("bad", `The report does not hold up.${penaltyNote(result.addedPenaltySec)}`),
           };
         }
         sfx.play("case-solved");
