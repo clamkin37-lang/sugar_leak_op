@@ -84,6 +84,14 @@ These are in the team's plans and are not in the demo: Sugar ID accounts, a 10,0
 
 The answers never reach the browser. Case files are loaded on the server only, locked files are sent only after they are unlocked, and every guess is checked by the server. Each run is a signed token (HMAC-SHA256), and the server works out the final time itself.
 
+## Run it in a Codespace
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/clamkin37-lang/sugar_leak_op)
+
+On GitHub, press the green Code button, choose the Codespaces tab, and create a codespace on `main`. It installs everything, builds the game and opens it in a preview after a couple of minutes. No keys are needed. Without database settings the game is fully playable and the leaderboard stays closed.
+
+To edit with live reload, stop the running server in the terminal (Ctrl+C) and run `npm run dev`.
+
 ## Run it locally
 
 You need Node 20.9 or newer.
