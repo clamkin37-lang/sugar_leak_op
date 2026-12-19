@@ -1,0 +1,71 @@
+/*
+ * Lets the tables answer to the width of this block rather than the width of the screen.
+ * A block set up this way no longer takes its width from what is inside it, so the
+ * min-width keeps it from collapsing to nothing in a flex row that gives it no width.
+ */
+.boards {
+  container-type: inline-size;
+  min-width: min(280px, 100%);
+}
+
+.board {
+  margin: 0 0 28px;
+}
+
+/* The gap between boards comes from .board, so the first heading sits at the top of the block. */
+.board .heading {
+  margin-top: 0;
+}
+
+.wrap {
+  margin: 0 0 8px;
+}
+
+/* A long name with no spaces breaks rather than pushing the table wider than a phone. */
+.name {
+  overflow-wrap: anywhere;
+}
+
+.line {
+  margin: 0 0 4px;
+}
+
+.line:empty {
+  margin: 0;
+}
+
+/*
+ * With room to spare every column gets a set width. The columns then stay put when
+ * new rows arrive, and the tables of two tiers line up with each other.
+ * The widths are in em so they follow the table's font size.
+ */
+@container (min-width: 520px) {
+  .table {
+    table-layout: fixed;
+  }
+
+  .rank {
+    width: 4.5em;
+  }
+
+  .time {
+    width: 5em;
+  }
+
+  .penalties {
+    width: 7em;
+  }
+
+  .badge {
+    width: 26%;
+  }
+}
+
+/* On a phone the cells sit a little closer so all five columns fit without sideways scrolling. */
+@container (max-width: 420px) {
+  .board .table th,
+  .board .table td {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}

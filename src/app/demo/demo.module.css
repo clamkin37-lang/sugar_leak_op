@@ -1,0 +1,46 @@
+/* Two columns: how to join on the left, today's times on the right. */
+.layout {
+  display: grid;
+  grid-template-columns: 400px minmax(0, 1fr);
+  gap: 32px 56px;
+  align-items: start;
+}
+
+/* The thin edge shows where the code's white margin ends, and lines it up with the text above. */
+.code {
+  width: 360px;
+  max-width: 100%;
+  margin: 16px 0;
+  border: 1px solid var(--border);
+}
+
+/* Big enough to read from the back of the room and to type from. */
+.address {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+/* A big screen has room for a bigger code, which scans from further back in the room. */
+@media (min-width: 1600px) {
+  .layout {
+    grid-template-columns: 480px minmax(0, 1fr);
+  }
+
+  .code {
+    width: 480px;
+  }
+
+  .address {
+    font-size: 36px;
+  }
+}
+
+/* Too narrow for two columns: the times go under the code. */
+@media (max-width: 1023px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,34 @@
+/*
+ * Two small text styles for evidence files. The file viewer imports this
+ * module and puts the classes on its own elements.
+ */
+
+/*
+ * Audio glitch tags inside a transcript, such as [STATIC] or
+ * [LOUD CRUNCHING SOUND]. Put it on the span that holds the tag, brackets
+ * included. Italic and muted, so a noise never reads as a spoken word.
+ */
+.glitch {
+  color: var(--muted);
+  font-size: 0.9em;
+  font-style: italic;
+}
+
+/*
+ * A file's watermark line, such as "CONFIDENTIAL / STICKY FINGERS ONLY".
+ * A small bordered label that sits in the normal flow of the page, so it can
+ * never cover the text. Works on a p (which keeps its usual bottom margin)
+ * or on a span inside a line.
+ */
+.watermark {
+  display: inline-block;
+  max-width: 100%;
+  padding: 1px 8px;
+  border: 2px solid currentColor;
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}

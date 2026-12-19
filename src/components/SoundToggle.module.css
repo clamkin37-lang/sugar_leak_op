@@ -1,0 +1,22 @@
+/*
+ * The switch keeps one width in both states ("Sound on" and "Sound off"),
+ * so the status bar around it does not shift when it is pressed.
+ */
+
+.button {
+  min-width: 6.2em;
+  white-space: nowrap;
+}
+
+.link {
+  min-width: 4.2em;
+  white-space: nowrap;
+  text-align: left;
+}
+
+@media (max-width: 640px) {
+  /* A text link is short, so give it a full-height tap target on phones. */
+  .link {
+    min-height: 40px;
+  }
+}

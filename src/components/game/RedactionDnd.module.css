@@ -1,0 +1,66 @@
+/*
+ * Drag a clue token onto a redaction bar. Design rules: CLAUDE.md, "Design rules".
+ * The wrappers in RedactionDnd.tsx add these classes to the element they wrap.
+ * Nothing here changes how a token or a bar looks at rest.
+ */
+
+/* A token that can be dragged. A long press must not select its text or open the iOS callout. */
+.token {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* The token left in the tray while its copy is being dragged. */
+.token[data-dragging="true"] {
+  opacity: 0.45;
+}
+
+/* Every bar that can take the token being dragged. */
+.bar[data-drop-ready="true"] {
+  outline: 2px dashed var(--brand);
+  outline-offset: 2px;
+}
+
+/* The bar the token lands on if it is let go now. */
+.bar[data-drop-over="true"] {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/*
+ * The box dnd-kit moves with the pointer. dnd-kit gives it the size and the
+ * starting position of the token being dragged, and hides it between drags.
+ * It is hidden here too, because dnd-kit only adds its own rule on the first drag.
+ */
+.overlay:not([data-dnd-dragging]) {
+  display: none;
+}
+
+/* The copy of the token inside that box. It looks like the outline button in globals.css. */
+.overlayToken {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* The copy while letting go would fill a bar. The bar itself is usually hidden under it. */
+.overlayToken[data-over="true"] {
+  border-color: var(--brand);
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+}

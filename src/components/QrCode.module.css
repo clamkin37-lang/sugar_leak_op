@@ -1,0 +1,13 @@
+/* The box hugs the picture, so the two never differ in size. */
+.code {
+  width: fit-content;
+  max-width: 100%;
+  line-height: 0;
+}
+
+/* The svg carries its own width and height. It only ever shrinks, and stays square. */
+.code svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}

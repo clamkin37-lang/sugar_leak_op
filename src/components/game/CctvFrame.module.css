@@ -1,0 +1,382 @@
+/*
+ * CCTV still.
+ *
+ * The camera look (grain, scanlines, on-screen text) is drawn in CSS on top of
+ * the unedited photo and stays inside the photo's own frame. Everything around
+ * the frame, and the bars of the enlarged view, follow the plain site styles.
+ * Nothing here moves, blinks or glows.
+ */
+
+.root {
+  margin: 0 0 16px;
+}
+
+/* The 16:9 frame */
+
+.frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--gray);
+  /* Keeps the grain blend inside the frame, and lets the on-screen text size itself from the frame width. */
+  isolation: isolate;
+  container-type: inline-size;
+}
+
+.frameReady {
+  cursor: zoom-in;
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+
+/* The camera's on-screen display. Used in the frame and in the enlarged view. */
+
+.osd {
+  position: absolute;
+  inset: 0;
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+/* Where the browser can measure the frame, the text grows a little with it: 13px on a phone, up to 18px enlarged. */
+@supports (font-size: 1cqw) {
+  .osd {
+    font-size: clamp(13px, 2cqw, 18px);
+  }
+}
+
+.grain,
+.scanlines {
+  position: absolute;
+  inset: 0;
+}
+
+/*
+ * Film grain: one small tile of gray noise, blended so it only nudges the photo lighter and darker.
+ * The tile's own fill is mid gray, which this blend leaves invisible if the noise filter is ever skipped.
+ */
+.grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 1 1 0 -1 1 1 1 0 -1 1 1 1 0 -1 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' fill='%23808080' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  mix-blend-mode: overlay;
+  opacity: 0.16;
+}
+
+/* Scanlines: a 1px dark line every third pixel. Hard stops, so these are lines and not a fade. */
+.scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.07) 0,
+    rgba(0, 0, 0, 0.07) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+.osdCamera,
+.osdRec,
+.osdTime {
+  position: absolute;
+  padding: 0.15em 0.5em;
+  /* A flat dark strip behind each piece of text keeps it readable on bright and dark photos. */
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.osdCamera {
+  top: 0.5em;
+  left: 0.5em;
+  max-width: calc(100% - 6.5em);
+}
+
+.osdRec {
+  top: 0.5em;
+  right: 0.5em;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
+.recDot {
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: #e0261c;
+}
+
+.osdTime {
+  bottom: 0.5em;
+  left: 0.5em;
+  max-width: calc(100% - 1em);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Missing photo */
+
+.placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.placeholderTitle {
+  margin: 0;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.placeholderCamera {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* Plain text under the frame */
+
+.meta {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 8px;
+}
+
+.details {
+  min-width: 0;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.details div {
+  display: flex;
+  gap: 6px;
+}
+
+.details dt {
+  flex: none;
+  font-weight: 600;
+}
+
+.details dd {
+  min-width: 0;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.enlarge {
+  flex: none;
+}
+
+/*
+ * The site's buttons are 36px tall on wide screens. On touch screens of any width these four get 40px.
+ * The selector names the element as well so it wins over the shared .btn rule whatever order the styles load in.
+ */
+@media (pointer: coarse) {
+  button.control {
+    min-height: 40px;
+  }
+}
+
+/* Enlarged view: a dialog that covers the page with a dark backdrop. */
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  background: rgba(0, 0, 0, 0.88);
+  color: var(--text);
+  overflow: hidden;
+  /* The photo handles its own gestures. Nothing behind the dialog should scroll. */
+  touch-action: none;
+}
+
+.lightbox[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Browsers hide a closed dialog themselves. This covers one too old to know the element. */
+.lightbox:not([open]) {
+  display: none;
+}
+
+.lightbox::backdrop {
+  background: transparent;
+}
+
+/*
+ * The panel is sized so the 16:9 photo fits the window at 1x with both bars
+ * showing: 132px is the dialog padding (32px) plus the two bars and borders (100px).
+ */
+.panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: min(1200px, calc((100vh - 132px) * 16 / 9));
+  max-height: 100%;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+/* The same sum with the height that follows a phone browser's sliding toolbars, where that unit exists. */
+@supports (height: 1dvh) {
+  .panel {
+    max-width: min(1200px, calc((100dvh - 132px) * 16 / 9));
+  }
+}
+
+.bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px 12px;
+  min-height: 49px;
+  padding: 6px 12px;
+  background: var(--white);
+}
+
+.head {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+
+.tools {
+  flex-wrap: wrap;
+  border-top: 1px solid var(--border);
+}
+
+.title {
+  min-width: 0;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.titleTime {
+  color: var(--muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.close {
+  flex: none;
+}
+
+.level {
+  min-width: 62px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* The area the photo moves in. Any part the photo does not cover stays dark, like the backdrop. */
+.stage {
+  position: relative;
+  flex: 0 1 auto;
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #111;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.stagePannable {
+  cursor: grab;
+}
+
+.stagePannable[data-dragging] {
+  cursor: grabbing;
+}
+
+/* Fits the stage until the script places it. After that the script sets the size and position. */
+.zoomPhoto {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+
+/* Sits over the part of the photo that is in view, so the on-screen text stays in its corners. */
+.zoomOsd {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  container-type: inline-size;
+}
+
+/* Phones and short windows: the dialog fills the screen and the photo gets all the room between the bars. */
+@media (max-width: 640px), (max-height: 520px) {
+  button.control {
+    min-height: 40px;
+  }
+
+  .lightbox {
+    padding: 0;
+    background: #111;
+  }
+
+  .panel {
+    max-width: none;
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .stage {
+    flex: 1 1 0;
+    aspect-ratio: auto;
+  }
+
+  /* The time goes on its own line so a long camera name cannot push it under the Close button. */
+  .titleTime {
+    display: block;
+  }
+
+  .tools {
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+  }
+}
