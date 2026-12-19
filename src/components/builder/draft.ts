@@ -66,6 +66,8 @@ const draftFileSchema = z.discriminatedUnion("type", [
   z.object({ ...fileBase, type: z.literal("memo"), body: z.string() }),
 ]);
 
+const hintExtraSchema = z.object({ title: z.string(), icon: z.string() });
+
 const draftSchema = z.object({
   v: z.literal(1),
   id: z.string(),
@@ -77,6 +79,11 @@ const draftSchema = z.object({
   draft: z.boolean(),
   files: z.array(draftFileSchema),
   hints: z.tuple([z.string(), z.string(), z.string()]),
+  /**
+   * The title and picture of each hint, kept as loaded so a case file comes back whole.
+   * The form edits the hint text only. Absent when no hint has a title or a picture.
+   */
+  hintExtras: z.tuple([hintExtraSchema, hintExtraSchema, hintExtraSchema]).optional(),
   questions: z.array(
     z.object({
       key: z.string(),
@@ -460,7 +467,15 @@ export function buildCase(draft: Draft): BuiltCase {
   json.briefing = draft.briefing.trim();
   json.draft = draft.draft;
   json.files = files;
-  json.hints = draft.hints.map((hint) => hint.trim()).filter((hint) => hint !== "");
+  // A hint with a title or a picture goes out as a group, in the schema's order. Any other hint is plain text.
+  json.hints = draft.hints.flatMap((hint, i): unknown[] => {
+    const text = hint.trim();
+    if (text === "") return [];
+    const title = draft.hintExtras?.[i].title.trim() ?? "";
+    const icon = draft.hintExtras?.[i].icon.trim() ?? "";
+    if (title === "" && icon === "") return [text];
+    return [{ text, ...(title !== "" ? { title } : {}), ...(icon !== "" ? { icon } : {}) }];
+  });
   json.accusation = {
     questions: draft.questions.map((question) => ({
       id: question.id.trim(),
@@ -654,8 +669,20 @@ export function caseToDraft(raw: Json, config: GameConfig, seed: string): Loaded
     if (file) files.push(file);
   });
 
-  const allHints = texts(raw.hints);
+  // A hint is plain text, or a group with "text" plus a title and a picture. The form edits the text.
+  // The title and the picture ride along untouched, so the case file comes back whole.
+  const loadedHints = list(raw.hints)
+    .map((hint) =>
+      isRecord(hint)
+        ? { text: str(hint.text), title: str(hint.title), icon: str(hint.icon) }
+        : { text: str(hint), title: "", icon: "" },
+    )
+    .filter((hint) => hint.text.trim() !== "");
+  const allHints = loadedHints.map((hint) => hint.text);
   if (allHints.length > 3) notes.push("A case can have 3 hints at most. Only the first 3 were loaded.");
+  const extraOf = (i: number) => ({ title: loadedHints[i]?.title ?? "", icon: loadedHints[i]?.icon ?? "" });
+  const hintExtras: Draft["hintExtras"] = [extraOf(0), extraOf(1), extraOf(2)];
+  const hasHintExtras = hintExtras.some((extra) => extra.title !== "" || extra.icon !== "");
 
   const accusation = isRecord(raw.accusation) ? raw.accusation : {};
   noteExtras(accusation, ["questions"], "The accusation", notes);
@@ -726,6 +753,7 @@ export function caseToDraft(raw: Json, config: GameConfig, seed: string): Loaded
     draft: raw.draft === true,
     files,
     hints: [allHints[0] ?? "", allHints[1] ?? "", allHints[2] ?? ""],
+    ...(hasHintExtras ? { hintExtras } : {}),
     questions,
     pairs,
     redactionAnswers,

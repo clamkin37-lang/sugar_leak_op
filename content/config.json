@@ -10,13 +10,13 @@
     "redaction": 15,
     "contradiction": 30,
     "accusation": 60,
-    "hint": 60
+    "hint": 30
   },
   "rankBadges": [
-    { "maxRank": 1, "label": "Golden Truffle" },
-    { "maxRank": 3, "label": "Silver Wrapper" },
-    { "maxRank": 10, "label": "Peppermint Sleuth" },
-    { "maxRank": null, "label": "Gumdrop" }
+    { "maxRank": 1, "label": "Chief Investigator" },
+    { "maxRank": 3, "label": "Master Detective" },
+    { "maxRank": 10, "label": "Senior Detective" },
+    { "maxRank": null, "label": "Detective" }
   ],
   "hintTraces": ["Sticky fingerprint", "Cinnamon smudge", "Popping candy fizz"],
   "share": { "right": "🍬", "wrong": "💥" }

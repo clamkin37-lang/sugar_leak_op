@@ -10,10 +10,10 @@ vi.mock("@/lib/engine/score", () => ({
 }));
 
 const badges: GameConfig["rankBadges"] = [
-  { maxRank: 1, label: "Golden Truffle" },
-  { maxRank: 3, label: "Silver Wrapper" },
-  { maxRank: 10, label: "Peppermint Sleuth" },
-  { maxRank: null, label: "Gumdrop" },
+  { maxRank: 1, label: "Chief Investigator" },
+  { maxRank: 3, label: "Master Detective" },
+  { maxRank: 10, label: "Senior Detective" },
+  { maxRank: null, label: "Detective" },
 ];
 
 const DATE = "2026-12-19";
@@ -55,7 +55,7 @@ describe("submitScore", () => {
         finalMs: 95_000,
         elapsedMs: 80_000,
         penaltySec: 15,
-        badge: "Golden Truffle",
+        badge: "Chief Investigator",
         you: true,
       },
     });
@@ -103,7 +103,7 @@ describe("submitScore", () => {
     await submitScore(store, score("dev-b", 60_000), badges);
     const result = await submitScore(store, score("dev-c", 55_000), badges);
 
-    expect(result.entry).toMatchObject({ rank: 2, badge: "Silver Wrapper", you: true });
+    expect(result.entry).toMatchObject({ rank: 2, badge: "Master Detective", you: true });
   });
 });
 
@@ -120,10 +120,10 @@ describe("getLeaderboard", () => {
     expect(board.entries.map((e) => e.nickname)).toEqual(["Sleuth dev-d", "Sleuth dev-b", "Sleuth dev-c", "Sleuth dev-a"]);
     expect(board.entries.map((e) => e.rank)).toEqual([1, 2, 3, 4]);
     expect(board.entries.map((e) => e.badge)).toEqual([
-      "Golden Truffle",
-      "Silver Wrapper",
-      "Silver Wrapper",
-      "Peppermint Sleuth",
+      "Chief Investigator",
+      "Master Detective",
+      "Master Detective",
+      "Senior Detective",
     ]);
     expect(board.total).toBe(4);
     expect(board.you).toBeNull();
@@ -166,7 +166,7 @@ describe("getLeaderboard", () => {
     expect(board.entries).toHaveLength(20);
     expect(board.total).toBe(25);
     expect(board.entries.some((e) => e.you)).toBe(false);
-    expect(board.you).toMatchObject({ rank: 23, nickname: "Sleuth dev-23", badge: "Gumdrop", you: true });
+    expect(board.you).toMatchObject({ rank: 23, nickname: "Sleuth dev-23", badge: "Detective", you: true });
   });
 
   it("respects a custom limit", async () => {

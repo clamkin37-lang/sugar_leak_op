@@ -6,6 +6,7 @@ import {
   caseSchema,
   configSchema,
   FILE_TYPES,
+  HINT_ICONS,
   scheduleSchema,
   type CaseData,
   type CaseFile,
@@ -151,7 +152,10 @@ function explainIssue(issue: Issue, value: unknown): string {
       if (issue.expected === "int") return `${show(value)} must be a whole number.`;
       return `this should be ${TYPE_WORDS[issue.expected] ?? "a different kind of value"}, but it is ${kindOf(value)}.`;
     case "invalid_union":
-      // The only union in the schemas is the file list, told apart by "type".
+      // A hint is text or a small group. Any other union is the file list, told apart by "type".
+      if (issue.path[0] === "hints") {
+        return `a hint is text in quotes, or a group like { "text": "...", "title": "...", "icon": "clock" }. The text is required. The icon is one of: ${HINT_ICONS.join(", ")}.`;
+      }
       if (issue.path[issue.path.length - 1] !== "type") return "this does not match any allowed shape.";
       return value === undefined
         ? `this file has no "type". Use one of: ${FILE_TYPES.join(", ")}.`

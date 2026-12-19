@@ -2,7 +2,7 @@
   "id": "mint-ledger",
   "title": "The Missing Mint Ledger",
   "tier": "quick",
-  "briefing": "The judges are due at four. Batch PB-07, the only tray of peppermint bark, vanished from the breakroom fridge before the afternoon shift. Three people had a reason to open that door. One of them is lying about the afternoon. Work out who took the bark, how, and when. Start with the breakroom chat.",
+  "briefing": "The judges are due at four. Batch PB-07, the only tray of peppermint bark, is gone from the breakroom fridge. So is a page of the mint ledger. Three people had a reason to open that door, and one of them is lying about the afternoon. Work out who took the bark, how, and when. Start with the breakroom chat.",
   "draft": true,
   "files": [
     {
@@ -95,9 +95,21 @@
     }
   ],
   "hints": [
-    "One alibi covers the whole afternoon. Who gave it, and can anything check it?",
-    "Put the breakroom chat beside the hall camera still. Then search for the sheet the staff keep naming.",
-    "Compare the lobby alibi with the 2:18 PM still. Then ask whose tool matches the smear on the ledger."
+    {
+      "text": "When was the bark last seen? When did someone first report it missing?",
+      "title": "Look at the times",
+      "icon": "clock"
+    },
+    {
+      "text": "Which person says they stayed in one place for the whole window? Then search for the sheet the staff keep naming.",
+      "title": "Read the claims",
+      "icon": "messages"
+    },
+    {
+      "text": "Compare the lobby claim with the hall camera at 2:18 PM. Then ask whose tool matches the smear on the ledger.",
+      "title": "Check the camera",
+      "icon": "camera"
+    }
   ],
   "accusation": {
     "questions": [

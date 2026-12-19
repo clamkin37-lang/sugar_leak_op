@@ -31,6 +31,16 @@ function missingAssets(data: CaseData): string[] {
       );
     }
   }
+  // A hint's picture is a file too. The hint still reads fine without it, so this is a warning.
+  data.hints.forEach((hint, i) => {
+    if (typeof hint === "string" || hint.icon === undefined) return;
+    const picture = `/art/hint-${hint.icon}.svg`;
+    if (!existsSync(join(PUBLIC_DIR, picture))) {
+      out.push(
+        `Case "${data.id}", hint ${i + 1}, icon: the picture "${picture}" is not in the public folder. Add public${picture}, or the hint will show a broken picture.`,
+      );
+    }
+  });
   return out;
 }
 

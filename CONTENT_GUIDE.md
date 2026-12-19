@@ -128,9 +128,15 @@ All staff: the breakroom fridge is for [[peppermint bark]] only.
 ### Hints, accusation and solution (once per case)
 
 ```
-HINTS (up to 3, weakest first, each costs the player 60 seconds)
+HINTS (up to 3, weakest first, each costs the player 30 seconds)
+A hint can also have a short TITLE and a PICTURE: clock, messages or camera. Both are optional.
+The picture says what kind of evidence to look at. It never gives an answer.
 1. Someone told you where to look.
+   TITLE: Read the claims
+   PICTURE: messages
 2. The camera has a name. Search it.
+   TITLE: Check the camera
+   PICTURE: camera
 3.
 
 ACCUSATION QUESTIONS (2 or more options each)
@@ -167,7 +173,7 @@ Required or optional: every required contradiction must be flagged before the ac
 | Voicemail: FROM, TO, LENGTH, AUDIO FILE, TRANSCRIPT | `from`, `to`, `duration`, `audio`, `transcript` |
 | Log: COLUMNS, ROWS | `columns`, `rows` |
 | Memo: BODY | `body` |
-| HINTS | `hints` |
+| HINTS | `hints` (plain text, or a group with `text`, `title` and `icon`) |
 | ACCUSATION QUESTIONS | `accusation.questions` (each has `id`, `prompt`, `options`) |
 | CONTRADICTIONS | `solution.contradictions` (each has `claims`, `required`, `note`) |
 | REDACTION ANSWERS | `solution.redactions` |
@@ -177,6 +183,7 @@ Required or optional: every required contradiction must be flagged before the ac
 
 Notes:
 
+- A hint is plain text in quotes, or a group when it has a title or a picture: `{ "text": "When was it last seen?", "title": "Look at the times", "icon": "clock" }`. Only `text` is required. `icon` is `clock`, `messages` or `camera`. The pictures are `hint-clock.svg`, `hint-messages.svg` and `hint-camera.svg` in `public/art/`. A hint with no title shows its old trace name, and a hint with no icon shows no picture.
 - `image` and `audio` start with `/evidence/`. The file `public/evidence/cctv-hall-01.jpg` is written `"/evidence/cctv-hall-01.jpg"`.
 - A new line inside a body or transcript is `\n`. A quote mark inside text is `\"`.
 - A log row is a list with one text per column, like `["10:30 PM", "Night clerk", ""]`. An empty cell is `""`. Never drop a cell.
@@ -243,8 +250,8 @@ Check every case before it ships:
 
 - [ ] Every locked file has at least one unlock word, and that word appears in a file players can already read. A locked file cannot hold the only clue that opens it.
 - [ ] That unlock word is written out as its own word. `LEDGER` does not count if the files only say `ledgers`, and `PEPPER` does not count inside `peppermint`.
-- [ ] Unlock words are typed whole. `SOUR_DUST`, `sour dust` and `Sour-Dust` all count as the same. `sour` alone does not.
-- [ ] Each locked file also lists the near misses a player will try: the short form (`badge` as well as `badge log`) and the form with no dash or space (`PB07` as well as `PB-07`). Extra unlock words cost nothing.
+- [ ] Unlock words are typed whole. Capitals, spaces, underscores and hyphens do not matter: `SOUR_DUST`, `sour dust`, `Sour-Dust` and `sourdust` all count as the same. `sour` alone does not, and a misspelling never opens a file.
+- [ ] Each locked file also lists the near misses a player will try, like the short form (`badge` as well as `badge log`). Extra unlock words cost nothing. The form with no dash or space needs no entry of its own: `PB07`, `PB-07`, `pb 07` and `pb_07` all open the same file, and `PB-06` stays separate.
 - [ ] Every redaction answer appears as a `[[token]]` in a different file. The briefing does not count.
 - [ ] Every log row has exactly one cell per column.
 - [ ] No markup in the briefing, titles, names or any other plain field (the full list is in section 2).
@@ -287,20 +294,23 @@ npm run check-cases
 ### Photos (CCTV stills)
 
 - Folder: `public/evidence/`
-- Format: JPG, 1280 by 720 pixels (16:9, landscape), under 300 KB.
+- Format: JPG, landscape, under 300 KB. 1280 by 720 pixels (16:9) and 1440 by 960 pixels (3:2) both work.
+- The game shows the whole picture in its own shape, in the file and when it is enlarged. It never crops, so nothing near an edge gets lost.
 - Names: lowercase with dashes, like `cctv-hall-01.jpg`. The name must match the case file's `image` field. Use the names in the shot list below.
-- Real photos only. No AI images.
+- Real photos, or art the team has approved. No AI images.
 - Do not add grain, a timestamp or a REC dot. The game adds those itself.
 - The photo must match its caption. Read the caption in the case file first. Do not show anything the caption says is not there, and do not leave out anything it says is there.
 
 Shot list. One row per CCTV file in `content/cases/*.json`. If a caption changes, update its row.
 
-| Photo file | Case | Case file | The photo must show |
-|---|---|---|---|
-| `cctv-hall-01.jpg` | The Missing Mint Ledger | `CCTV_HALL_01` | 2:18 PM. Chef Mint walks out of the breakroom into the hall, facing the camera, in a chef coat with a name on it. A frosting spatula with green flecks in the right hand. A folded sheet of paper in the coat pocket. No tray and no tin. |
-| `cam-04-dock-1148.jpg` | The Sugarworks Vault Cover-Up | `CAM_04_DOCK_1148` | 11:48 PM. One person in a long coat, face turned away from the camera, pushes a cart out of the loading dock. Two boxes under a tablecloth on the cart. A tin on its side on the lower shelf, lid off. A trail of green powder from the cart back to the dock door. |
+| Photo file | Case | Case file | Status | The photo must show |
+|---|---|---|---|---|
+| `cctv-hall-01.jpg` | The Missing Mint Ledger | `CCTV_HALL_01` | Still wanted. The game shows a labeled placeholder. | 2:18 PM. Chef Mint walks out of the breakroom into the hall, facing the camera, in a chef coat with a name on it. A frosting spatula with green flecks in the right hand. A folded sheet of paper in the coat pocket. No tray and no tin. |
+| `cam-04-dock-1148.jpg` | The Sugarworks Vault Cover-Up | `CAM_04_DOCK_1148` | Delivered. 1440 by 960 (3:2). | 11:48 PM. One person in a long coat, face turned away from the camera, pushes a cart out of the loading dock. Two boxes under a tablecloth on the cart. A tin on its side on the lower shelf, lid off. A trail of green powder from the cart back to the dock door. |
 
-Writing on the cart, the boxes and the tin does not have to be readable. The caption says what it reads.
+Writing on the cart, the boxes and the tin does not have to be readable. The caption says what it reads. In the delivered loading dock picture all three labels can be read once it is enlarged.
+
+The loading dock picture belongs to `CAM_04_DOCK_1148` only. Do not reuse it for another file or another case.
 
 This list lives here and not in `public/evidence/`, because everything in that folder can be opened by anyone on the site, before a case even starts. Never write what a photo shows in a file in that folder.
 

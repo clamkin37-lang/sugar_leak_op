@@ -1,4 +1,4 @@
-import type { AccusationQuestion } from "./schema";
+import type { AccusationQuestion, HintIcon } from "./schema";
 
 /**
  * Shared types for the game engine, the API and the UI.
@@ -134,6 +134,9 @@ export type RunView = {
   };
 };
 
+/** A hint the player has revealed. The title and the picture are optional. */
+export type PublicHint = { text: string; title?: string; icon?: HintIcon };
+
 /** The case as the browser sees it during a run. */
 export type PublicCase = {
   id: string;
@@ -145,8 +148,8 @@ export type PublicCase = {
   files: PublicFile[];
   /** How many files are still locked. */
   lockedCount: number;
-  /** Hints revealed so far, in order. */
-  hints: string[];
+  /** Hints revealed so far, in order. Hints not yet revealed are absent. */
+  hints: PublicHint[];
   accusation: { questions: AccusationQuestion[] };
   /** Present only once the case is solved. */
   closing?: string;
@@ -221,7 +224,7 @@ export type AccuseResponse = RunEnvelope & {
 };
 export type HintResponse = RunEnvelope & {
   /** All hints revealed so far. */
-  hints: string[];
+  hints: PublicHint[];
   addedPenaltySec: number;
 };
 export type RevealResponse = RunEnvelope & { solution: PublicSolution };

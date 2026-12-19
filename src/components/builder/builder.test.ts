@@ -185,6 +185,18 @@ describe("loading a case that is not quite right", () => {
     },
   };
 
+  it("keeps the title and the picture of a hint written as a group", () => {
+    const hints = [{ text: "First", title: "Look at the times", icon: "clock" }, "Second", { text: "Third", icon: "camera" }];
+    const { draft } = caseToDraft({ ...odd, hints }, config, "seed");
+    expect(draft.hints).toEqual(["First", "Second", "Third"]);
+    expect(reviveDraft(JSON.parse(JSON.stringify(draft)))).toEqual(draft);
+    expect(buildCase(draft).json.hints).toEqual(hints);
+
+    // Editing the text keeps the title and the picture. Clearing the text drops the whole hint.
+    const edited = buildCase({ ...draft, hints: ["First, reworded", "", "Third"] }).json.hints;
+    expect(edited).toEqual([{ text: "First, reworded", title: "Look at the times", icon: "clock" }, { text: "Third", icon: "camera" }]);
+  });
+
   it("keeps what it can and says what it could not", () => {
     const { draft, notes } = caseToDraft(odd, config, "seed");
     expect(draft.files.map((file) => file.id)).toEqual(["MEMO_01", "LOG_01"]);

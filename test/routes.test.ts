@@ -13,7 +13,7 @@ import { GET as leaderboardRoute } from "@/app/api/leaderboard/route";
 import { POST as startRoute } from "@/app/api/run/start/route";
 import { POST as scoreRoute } from "@/app/api/score/route";
 import { GET as todayRoute } from "@/app/api/today/route";
-import { buildSolution, limitSecFor, MAX_GUESSES } from "@/lib/engine/game";
+import { buildSolution, limitSecFor, MAX_GUESSES, toPublicHint } from "@/lib/engine/game";
 import { parseMarkup, summarizeMarkup } from "@/lib/engine/markup";
 import { pairKey } from "@/lib/engine/normalize";
 import { richTextsOf } from "@/lib/engine/public";
@@ -260,7 +260,7 @@ describe("POST /api/run/start", () => {
       expect(text).not.toContain("unlockKeywords");
       expect(text).not.toContain("solution");
       for (const file of c.files.filter((item) => item.locked)) expect(text).not.toContain(file.id);
-      for (const hint of c.hints) expect(text).not.toContain(hint);
+      for (const hint of c.hints) expect(text).not.toContain(toPublicHint(hint).text);
       for (const entry of c.solution.contradictions) if (entry.note) expect(text).not.toContain(entry.note);
       if (c.solution.explanation) expect(text).not.toContain(c.solution.explanation);
     }
@@ -336,6 +336,21 @@ describe("GET /api/case/[id]", () => {
 });
 
 describe("POST /api/case/[id]/search", () => {
+  it("opens the sealed ledger for PB07, PB-07, pb 07 and pb_07, and not for PB-06", async () => {
+    for (const query of ["PB07", "PB-07", "pb07", "pb 07", "pb_07"]) {
+      const started = await start("quick");
+      const hit = await read<SearchResponse>(await searchRoute(post({ token: started.token, query }), ctx(mint.id)));
+      expect(hit.unlocked.map((file) => file.id)).toEqual(["LOG_LEDGER_05"]);
+      expect(hit.run.penaltySec).toBe(0);
+    }
+    for (const query of ["PB-06", "pb06", "PB-08", "PB7", "leger"]) {
+      const started = await start("quick");
+      const miss = await read<SearchResponse>(await searchRoute(post({ token: started.token, query }), ctx(mint.id)));
+      expect(miss.unlocked).toEqual([]);
+      expect(miss.run.penaltySec).toBe(0);
+    }
+  });
+
   it("unlocks a file on an exact keyword and sends it back", async () => {
     const started = await start("quick");
     const locked = mint.files.filter((file) => file.locked);
@@ -564,7 +579,7 @@ describe("POST /api/case/[id]/hint", () => {
     let token = (await start("quick")).token;
     for (let used = 1; used <= mint.hints.length; used += 1) {
       const body = await read<HintResponse>(await hintRoute(post({ token }), ctx(mint.id)));
-      expect(body.hints).toEqual(mint.hints.slice(0, used));
+      expect(body.hints).toEqual(mint.hints.slice(0, used).map(toPublicHint));
       expect(body.addedPenaltySec).toBe(config.penalties.hint);
       expect(body.run.hintsUsed).toBe(used);
       expect(body.run.penaltySec).toBe(used * config.penalties.hint);

@@ -118,9 +118,21 @@
     }
   ],
   "hints": [
-    "A glitch does not sign its orders. Who was standing in the room when this one was typed?",
-    "Search OVERRIDE and read the badge log beside the 10:15 PM email. Then search SOUR_DUST and read the supply log beside the dock camera.",
-    "Compare the 10:12 PM swipe with the ballroom alibi. Compare the tin that never came back with the boast about lab supplies. Then read the original audit before you name a motive."
+    {
+      "text": "A glitch does not sign its orders. Who was standing in the room when this one was typed?",
+      "title": "Read the order",
+      "icon": "messages"
+    },
+    {
+      "text": "Search OVERRIDE and read the badge log beside the 10:15 PM email. Then search SOUR_DUST and read the supply log beside the dock camera.",
+      "title": "Follow the powder",
+      "icon": "camera"
+    },
+    {
+      "text": "Compare the 10:12 PM swipe with the ballroom alibi. Compare the tin that never came back with the boast about lab supplies. Then read the original audit before you name a motive.",
+      "title": "Line up the times",
+      "icon": "clock"
+    }
   ],
   "accusation": {
     "questions": [

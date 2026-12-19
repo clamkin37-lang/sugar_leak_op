@@ -32,8 +32,8 @@ const config = configSchema.parse({
     { id: "quick", label: "Quick to Melt", timeLimitSec: 300 },
     { id: "chewy", label: "Chewy", timeLimitSec: 600 },
   ],
-  penalties: { redaction: 15, contradiction: 30, accusation: 60, hint: 60 },
-  rankBadges: [{ maxRank: null, label: "Gumdrop" }],
+  penalties: { redaction: 15, contradiction: 30, accusation: 60, hint: 30 },
+  rankBadges: [{ maxRank: null, label: "Detective" }],
   hintTraces: ["Sticky fingerprint"],
   share: { right: "R", wrong: "W" },
 });
@@ -222,6 +222,46 @@ describe("applySearch", () => {
       expect(applySearch(theCase, start(), query).unlockedIds).toEqual(["MEMO_FRIDGE_03"]);
     }
     expect(applySearch(theCase, start(), "BADGE_LOG").unlockedIds).toEqual(["LOG_BADGE_04"]);
+  });
+
+  it("matches a keyword however it is split: PB07, PB-07, pb 07 and pb_07 agree", () => {
+    const c = makeCase({
+      files: theCase.files.map((file) =>
+        file.id === "LOG_BADGE_04" ? { ...file, unlockKeywords: ["PB-07"] } : { ...file, unlockKeywords: file.locked ? ["PB-06"] : [] },
+      ),
+    });
+    const fresh = () => newRun(c, DATE, T0);
+    for (const query of ["PB-07", "PB07", "pb07", "pb 07", "pb_07", " Pb - 07 ", "p b 0 7"]) {
+      expect(applySearch(c, fresh(), query).unlockedIds).toEqual(["LOG_BADGE_04"]);
+    }
+    // The other way round too: a keyword written with no separator matches a query that has one.
+    expect(applySearch(theCase, start(), "jaw-breaker").unlockedIds).toEqual(["MEMO_FRIDGE_03", "LOG_BADGE_04"]);
+    expect(applySearch(theCase, start(), "badgelog").unlockedIds).toEqual(["LOG_BADGE_04"]);
+  });
+
+  it("keeps PB-06 separate from PB-07", () => {
+    const c = makeCase({
+      files: theCase.files.map((file) =>
+        file.id === "LOG_BADGE_04" ? { ...file, unlockKeywords: ["PB-07"] } : { ...file, unlockKeywords: file.locked ? ["PB-06"] : [] },
+      ),
+    });
+    const fresh = () => newRun(c, DATE, T0);
+    for (const query of ["PB-06", "pb06", "pb 06"]) {
+      expect(applySearch(c, fresh(), query).unlockedIds).toEqual(["MEMO_FRIDGE_03"]);
+    }
+    expect(applySearch(c, fresh(), "PB-07").unlockedIds).not.toContain("MEMO_FRIDGE_03");
+  });
+
+  it("is never fuzzy: a misspelling or a near miss opens nothing and costs nothing", () => {
+    const c = makeCase({
+      files: theCase.files.map((file) => (file.locked ? { ...file, unlockKeywords: ["PB-07", "mint ledger"] } : file)),
+    });
+    for (const query of ["PB-08", "PB7", "PB-077", "PB.07", "BP-07", "mint leger", "mintledgers", "ledger", "pb"]) {
+      const { state, unlockedIds } = applySearch(c, newRun(c, DATE, T0), query);
+      expect(unlockedIds).toEqual([]);
+      expect(state.penaltySec).toBe(0);
+      expect(state.guesses).toBe("");
+    }
   });
 
   it("unlocks every file that shares the keyword, in case order", () => {
@@ -698,15 +738,36 @@ describe("applyAccusation", () => {
 describe("applyHint", () => {
   it("reveals hints one at a time and charges for each", () => {
     const first = ok(applyHint(theCase, config, start(), T0));
-    expect(first.hints).toEqual(["Check the hall camera."]);
-    expect(first.addedPenaltySec).toBe(60);
+    expect(first.hints).toEqual([{ text: "Check the hall camera." }]);
+    expect(first.addedPenaltySec).toBe(30);
     expect(first.state.hints).toBe(1);
-    expect(first.state.penaltySec).toBe(60);
+    expect(first.state.penaltySec).toBe(30);
 
     const second = ok(applyHint(theCase, config, first.state, T0));
-    expect(second.hints).toEqual(["Check the hall camera.", "Compare the times."]);
+    expect(second.hints).toEqual([{ text: "Check the hall camera." }, { text: "Compare the times." }]);
     expect(second.state.hints).toBe(2);
-    expect(second.state.penaltySec).toBe(120);
+    expect(second.state.penaltySec).toBe(60);
+  });
+
+  it("passes a hint's title and picture through, and nothing about the hints still hidden", () => {
+    const c = makeCase({
+      hints: [
+        { text: "When was it last seen?", title: "Look at the times", icon: "clock" },
+        { text: "Read the chat again." },
+        "Check the hall camera.",
+      ],
+    });
+    const first = ok(applyHint(c, config, newRun(c, DATE, T0), T0));
+    expect(first.hints).toEqual([{ text: "When was it last seen?", title: "Look at the times", icon: "clock" }]);
+    expect(JSON.stringify(buildPublicCase(c, first.state))).not.toContain("Read the chat again");
+
+    const third = ok(applyHint(c, config, ok(applyHint(c, config, first.state, T0)).state, T0));
+    expect(third.hints).toEqual([
+      { text: "When was it last seen?", title: "Look at the times", icon: "clock" },
+      { text: "Read the chat again." },
+      { text: "Check the hall camera." },
+    ]);
+    expect(buildPublicCase(c, third.state).hints).toEqual(third.hints);
   });
 
   it("does not count as a guess", () => {
@@ -784,8 +845,8 @@ describe("viewRun", () => {
   it("takes penalties off the clock", () => {
     const state = ok(applyHint(theCase, config, start(), T0)).state;
     const view = viewRun(theCase, config, state, T0 + 100 * SEC);
-    expect(view.penaltySec).toBe(60);
-    expect(view.remainingSec).toBe(140);
+    expect(view.penaltySec).toBe(30);
+    expect(view.remainingSec).toBe(170);
     expect(view.hintsUsed).toBe(1);
   });
 
@@ -816,7 +877,8 @@ describe("viewRun", () => {
   });
 
   it("can melt on penalties alone", () => {
-    const c = makeCase({ timeLimitSec: 100 });
+    // Two hints at 30 seconds each are more than the 50 second limit. One is not.
+    const c = makeCase({ timeLimitSec: 50 });
     let state = newRun(c, DATE, T0);
     state = ok(applyHint(c, config, state, T0)).state;
     expect(viewRun(c, config, state, T0).melted).toBe(false);
@@ -838,7 +900,7 @@ describe("viewRun", () => {
     const view = viewRun(theCase, config, state, late + 999 * SEC);
     expect(view.solved).toBe(true);
     expect(view.elapsedMs).toBe(420 * SEC);
-    expect(view.finalMs).toBe(480 * SEC);
+    expect(view.finalMs).toBe(450 * SEC);
     expect(view.ranked).toBe(false);
     expect(view.melted).toBe(true);
     expect(view.remainingSec).toBe(0);
@@ -1035,7 +1097,7 @@ describe("buildPublicCase", () => {
   it("sends only the hints revealed so far", () => {
     const one = ok(applyHint(theCase, config, start(), T0)).state;
     const pub = buildPublicCase(theCase, one);
-    expect(pub.hints).toEqual(["Check the hall camera."]);
+    expect(pub.hints).toEqual([{ text: "Check the hall camera." }]);
     expect(JSON.stringify(pub)).not.toContain("Compare the times");
   });
 
@@ -1120,7 +1182,7 @@ describe("a full playthrough on frozen data", () => {
       tier: "quick",
       date: DATE,
       startedAt: T0,
-      penaltySec: 75,
+      penaltySec: 45,
       unlocked: ["MEMO_FRIDGE_03"],
       redactions: ["r1"],
       contradictions: ["c1|c2", "c2|c4"],
@@ -1129,7 +1191,7 @@ describe("a full playthrough on frozen data", () => {
       solvedAt: T0 + 50 * SEC,
     });
     const view = viewRun(theCase, config, state, T0 + 60 * SEC);
-    expect(view.finalMs).toBe(125 * SEC);
+    expect(view.finalMs).toBe(95 * SEC);
     expect(view.ranked).toBe(true);
     buildPublicCase(theCase, state);
     buildSolution(theCase);
