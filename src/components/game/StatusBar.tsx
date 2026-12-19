@@ -7,7 +7,7 @@ import { useClock, useGame } from "./GameProvider";
 import styles from "./StatusBar.module.css";
 
 /**
- * Time left, progress in one sentence, the switch for flag mode and the sound switch.
+ * Time left, progress in one sentence, the switch for comparison and the sound switch.
  * The archive pins it to the top of the window, together with the feedback line.
  *
  * This is the only part of the archive that redraws on every tick of the clock.
@@ -24,7 +24,7 @@ export function StatusBar() {
     progress.push(`Contradictions ${contradictions.found} of ${contradictions.required}.`);
   }
   if (redactions.total > 0) progress.push(`Redactions ${redactions.found} of ${redactions.total}.`);
-  progress.push(`Files ${files.open} of ${files.total} open.`);
+  progress.push(`Records ${files.open} of ${files.total} open.`);
   if (run.penaltySec > 0) progress.push(`Penalties ${clock(run.penaltySec)}.`);
 
   // Said once each by screen readers: the last minute and the melt. Never every tick.
@@ -65,7 +65,7 @@ export function StatusBar() {
 
       {run.solved ? null : (
         <button type="button" className={`btn ${styles.toggle}`} onClick={() => setFlagMode(!flagMode)}>
-          {flagMode ? "Stop flagging" : "Flag a contradiction"}
+          {flagMode ? "Exit comparison" : "Compare evidence"}
         </button>
       )}
 

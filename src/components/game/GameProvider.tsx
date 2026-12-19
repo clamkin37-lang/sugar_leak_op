@@ -452,12 +452,11 @@ export function GameProvider({ tierId, children }: { tierId: string; children: R
         sfx.play("flag-wrong");
         return {
           run: view,
-          picks: [],
-          notice: notify("bad", `Those two statements can both be true.${penaltyNote(result.addedPenaltySec)}`),
+          notice: notify("bad", `These details could both be true. Try another comparison.${penaltyNote(result.addedPenaltySec)}`),
         };
       }
       if (result.result === "already") {
-        return { run: view, picks: [], notice: notify("info", "You already flagged that pair.") };
+        return { run: view, picks: [], notice: notify("info", "You already found that contradiction. No time lost.") };
       }
       sfx.play("flag-correct");
       // The API says whether the pair was required. If a server leaves that out, a right pair
@@ -465,11 +464,11 @@ export function GameProvider({ tierId, children }: { tierId: string; children: R
       const optional =
         result.required === undefined ? view.progress.contradictions.found === foundBefore : result.required === false;
       const text = optional
-        ? "Good catch. That is a real contradiction, but the case does not turn on it."
+        ? "Contradiction found. It is real, but the case does not turn on it."
         : view.canAccuse
-          ? "Contradiction confirmed. You have enough to file your accusation."
-          : "Contradiction confirmed. Keep digging.";
-      return { run: view, picks: [], flagMode: !view.canAccuse && stateRef.current.flagMode, notice: notify("good", text) };
+          ? "Contradiction found. You have enough to open the report."
+          : "Contradiction found. Keep comparing.";
+      return { run: view, picks: [], notice: notify("good", text) };
     });
   }, [absorb, notify, run]);
 

@@ -1,33 +1,76 @@
-/* The briefing screen. Headings, the fact list, the table and the buttons come from globals.css. */
+/* The briefing screen. Headings, buttons and notices come from globals.css. */
 
 /* Running text keeps a readable line length on wide screens. */
 .text {
   max-width: 760px;
 }
 
-/* A two-column table has no reason to span the page. */
-.text .penalties {
-  max-width: 320px;
-  margin: 0 0 16px;
+.title {
+  margin-bottom: 4px;
+}
+
+/* One plain sentence under the title: the tier, the clock and how much there is to read. */
+p.facts {
+  max-width: 760px;
+  margin: 0 0 12px;
+  font-weight: 700;
 }
 
 /* The button sits right under the story, above the rules, so it shows without scrolling. */
 .actions {
+  gap: 8px 16px;
   margin-top: 16px;
+}
+
+.actions .start {
+  min-height: 48px;
+  padding-right: 20px;
+  padding-left: 20px;
 }
 
 /* Written with the element name so it wins over .hint-text whichever stylesheet loads first. */
 p.startNote {
   max-width: 760px;
-  margin: 6px 0 0;
+  margin: 8px 0 0;
 }
 
-/* The link beside the button is as tall as the button, so it is as easy to tap. */
-.actions .back {
+.practiceRow {
+  margin: 4px 0 0;
+}
+
+/* The links near the button are as tall as a thumb target. */
+.practiceRow .practice,
+.back {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
-  margin-left: 8px;
+  min-height: 44px;
+}
+
+.steps {
+  margin-bottom: 12px;
+}
+
+/* The rules stay folded until asked for. A plain native disclosure. */
+.rules {
+  margin: 0 0 12px;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius, 2px);
+  background: var(--white);
+}
+
+.rulesSummary {
+  min-height: 44px;
+  padding: 10px 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rules .costs {
+  margin: 0 12px 8px;
+}
+
+.rules p {
+  margin: 0 12px 12px;
 }
 
 @media (max-width: 640px) {
@@ -36,5 +79,10 @@ p.startNote {
     display: inline-block;
     margin: -10px 0;
     padding: 10px 0;
+  }
+
+  /* The main button spans the phone, so it cannot be missed. */
+  .actions .start {
+    width: 100%;
   }
 }

@@ -8,7 +8,7 @@ import styles from "./page.module.css";
 export const metadata: Metadata = {
   title: "How to play",
   description:
-    "The rules of Operation Sugar Leak: the archive, searching, clue tokens, redactions, contradictions, the accusation, the clock, the leaderboard and hints.",
+    "The rules of Operation Sugar Leak: the evidence archive, saving and searching clues, black bars, comparing evidence, the report, hints, the clock and the leaderboard.",
 };
 
 function count(amount: number, unit: string): string {
@@ -53,11 +53,13 @@ function badgeRows(badges: GameConfig["rankBadges"]): { ranks: string; label: st
 export default function HowToPlayPage() {
   const config = getConfig();
   const { penalties } = config;
-  const penaltyRows = [
-    { what: "Wrong redaction", seconds: penalties.redaction },
-    { what: "Wrong contradiction", seconds: penalties.contradiction },
-    { what: "Wrong accusation", seconds: penalties.accusation },
-    { what: "Hint", seconds: penalties.hint },
+  const costRows = [
+    { what: "Wrong redaction", cost: clock(penalties.redaction) },
+    { what: "Wrong pair in a comparison", cost: clock(penalties.contradiction) },
+    { what: "Wrong accusation", cost: clock(penalties.accusation) },
+    { what: "Each new hint", cost: clock(penalties.hint) },
+    { what: "Rereading a hint", cost: "Free" },
+    { what: "Searching, changing a pick, leaving a comparison", cost: "Free" },
   ];
   const traces = listInWords(config.hintTraces.map(lowerFirst));
 
@@ -65,71 +67,63 @@ export default function HowToPlayPage() {
     <main className="container page">
       <div className={styles.text}>
         <h1>How to play</h1>
-        <p>
-          Each case is a small archive of leaked files from Sugarworks Industries, a candy company. Somebody in those
-          files is lying. Find the lie, fill in what was blacked out, and name who did it before the clock runs out.
-        </p>
-        <p>Everyone gets the same cases each day. New ones open at midnight Eastern time.</p>
-
-        <h2>The archive</h2>
-        <p>
-          A case starts with a briefing. Nothing opens, and the clock does not run, until you press &quot;Start the
-          clock&quot;.
+        <p className={styles.first}>
+          <Link href="/practice" prefetch={false}>
+            Practice with Pip
+          </Link>{" "}
+          to try every move with no clock.
         </p>
         <p>
-          The archive lists the files by type: emails, chat logs, CCTV stills, voicemails, logs and memos. Open a file
-          to read it. Some files start sealed. The archive says how many are left, but not what they are.
+          Each case is a small archive of leaked records from Sugarworks Industries, a candy company. Somebody in those
+          records is lying. Find the lie and file the report before the clock runs out. Everyone gets the same cases
+          each day. New ones open at midnight Eastern time.
         </p>
 
-        <h2>Searching</h2>
+        <h2>The moves</h2>
+        <ol className={styles.moves}>
+          <li>
+            <strong>Open a record.</strong> The evidence archive lists them by type. Some start sealed, and the archive
+            says how many. Nothing opens, and the clock does not run, until you press &quot;Start timed case&quot;.
+          </li>
+          <li>
+            <strong>Save a clue.</strong> Tap an underlined word. It goes into your evidence tray.
+          </li>
+          <li>
+            <strong>Search a saved clue.</strong> An exact match unseals a locked record. Capital letters do not
+            matter, and spaces, underscores and hyphens count as the same thing. Searching is free.
+          </li>
+          <li>
+            <strong>Reveal a black bar.</strong> Drag a saved clue onto the bar, or tap the bar and pick the clue. A
+            wrong clue costs {inWords(penalties.redaction)}.
+          </li>
+          <li>
+            <strong>Compare evidence.</strong> Press &quot;Compare evidence&quot;. Outlined sentences can be compared.
+            Pick two details that disagree, from one record or from two, then press &quot;Confirm contradiction&quot;.
+            Swapping, changing or clearing a pick is free, and so is leaving. A wrong pair costs{" "}
+            {inWords(penalties.contradiction)}.
+          </li>
+          <li>
+            <strong>File the report.</strong> It opens once every required contradiction is found. Answer a few
+            questions, such as who, how and when. A wrong accusation costs {inWords(penalties.accusation)}, and you are
+            not told which answer was off.
+          </li>
+        </ol>
+
+        <h2>Hints</h2>
         <p>
-          Type a word you found in a file into the search box: a name, a codename, a room number. If it matches a
-          sealed file&apos;s keyword exactly, that file is unlocked.
-        </p>
-        <p>
-          Capital letters do not matter, and spaces, underscores and hyphens count as the same thing, so &quot;project
-          jawbreaker&quot; matches PROJECT_JAWBREAKER. A search also lists the open files that mention the word. If
-          nothing turns up, the answer is &quot;No results.&quot; Searching costs no time.
+          Each case has up to {config.hintTraces.length} hints, named after candy traces: {traces}. Each one comes with
+          a picture and a nudge, and the first is the gentlest. A new hint costs {inWords(penalties.hint)}. Rereading a
+          hint is free.
         </p>
 
-        <h2>Clue tokens and the evidence tray</h2>
+        <h2>Notes board and sound</h2>
         <p>
-          Important words in a file, such as names, times and codenames, are marked as clue tokens. They stand out a
-          little from the text around them.
+          The notes board sits under the case. Pin clues, statements and records, and join them with string. It is
+          saved on this device and never changes the case.
         </p>
         <p>
-          Tap or click a token to add it to your evidence tray. The tray keeps what you collect, and it is where the
-          answers to redactions come from.
-        </p>
-
-        <h2>Redactions</h2>
-        <p>
-          Some text is hidden under a black bar. Tap or click the bar, then pick the token from your tray that belongs
-          under it.
-        </p>
-        <p>
-          The guess is checked on the spot. A right guess reveals the text. A wrong guess costs{" "}
-          {inWords(penalties.redaction)}.
-        </p>
-
-        <h2>Contradictions</h2>
-        <p>
-          Some statements in the files are marked as claims. Press &quot;Flag a contradiction&quot;, then pick two
-          claims that cannot both be true. They can come from the same file or from different files.
-        </p>
-        <p>
-          On a wide screen the two files show side by side. On a phone they stack. A right pair is recorded as
-          progress. A wrong pair costs {inWords(penalties.contradiction)}.
-        </p>
-
-        <h2>The accusation</h2>
-        <p>
-          Once every required contradiction is flagged, the accusation form opens. It asks a few multiple-choice
-          questions, such as who, how and when.
-        </p>
-        <p>
-          Answer all of them correctly and the case is solved. A wrong accusation costs{" "}
-          {inWords(penalties.accusation)}, and you are not told which answer was off.
+          The sound switch is in the bar at the top of a case and says &quot;Sound on&quot; or &quot;Sound off&quot;.
+          Your choice is kept on this device. No sound ever points at an answer.
         </p>
 
         <h2>The clock and melting</h2>
@@ -158,40 +152,37 @@ export default function HowToPlayPage() {
             </tbody>
           </table>
         </div>
-        <p>
-          Wrong guesses and hints cost time. Each penalty comes straight off the clock and is added to your final
-          time.
-        </p>
-        <div className={`table-wrap ${styles.narrow}`}>
+        <p>Every cost comes straight off the clock and is added to your final time.</p>
+        <div className={`table-wrap ${styles.costs}`}>
           <table className="table">
-            <caption className="visually-hidden">Time penalties</caption>
+            <caption className="visually-hidden">Time costs</caption>
             <thead>
               <tr>
                 <th scope="col">What happened</th>
                 <th scope="col" className="num">
-                  Time lost
+                  Time cost
                 </th>
               </tr>
             </thead>
             <tbody>
-              {penaltyRows.map((penalty) => (
-                <tr key={penalty.what}>
-                  <td>{penalty.what}</td>
-                  <td className="num">{clock(penalty.seconds)}</td>
+              {costRows.map((row) => (
+                <tr key={row.what}>
+                  <td>{row.what}</td>
+                  <td className="num">{row.cost}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
         <p>
-          The clock warns you when under a minute is left. When it reaches zero, the case melts. A melted run is
-          unranked, so it stays off the leaderboard. You can keep investigating, or see the solution.
+          The clock warns you when under a minute is left. At zero the case melts. A melted run is unranked, so it stays
+          off the leaderboard. You can keep investigating, or see the solution.
         </p>
 
         <h2>The leaderboard</h2>
         <p>
           There is one <Link href="/leaderboard">leaderboard</Link> per day for each tier. It ranks by final time: the
-          time you took plus your penalties. The lowest time comes first.
+          time you took plus your time costs. The lowest time comes first.
         </p>
         <p>
           Solve a case inside its time limit and you can post your time under a nickname of 2 to 16 letters, numbers,
@@ -218,12 +209,6 @@ export default function HowToPlayPage() {
             </tbody>
           </table>
         </div>
-
-        <h2>Hints</h2>
-        <p>
-          Each case has up to 3 hints, named after candy traces: {traces}. Each one gives a nudge and costs{" "}
-          {inWords(penalties.hint)}. The first is the gentlest.
-        </p>
       </div>
     </main>
   );

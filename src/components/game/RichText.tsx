@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { toPlainText } from "@/lib/engine/markup";
 import type { Claim, Inline, Rich, Segment } from "@/lib/engine/types";
@@ -12,7 +13,7 @@ import styles from "./RichText.module.css";
  * Renders one parsed text field inline: plain text, clue tokens, claims,
  * redactions and glitch tags. Line breaks in the text are kept.
  *
- * The file id and title travel with a picked claim, so the flag panel can say
+ * The file id and title travel with a picked claim, so the compare panel can say
  * where each statement came from.
  */
 export function RichText({ value, fileId, fileTitle }: { value: Rich; fileId: string; fileTitle: string }) {
@@ -91,35 +92,54 @@ function Tied({ piece, lead, trail, live }: { piece: Inline; lead: string; trail
 
 function ClaimPiece({ claim, fileId, fileTitle }: { claim: Claim; fileId: string; fileTitle: string }) {
   const { run, flagMode, picks, pickClaim } = useGame();
+  // True after a tap on a statement that is already picked. The tap is turned down and costs nothing.
+  const [refused, setRefused] = useState(false);
   const flagged = run?.contradictions.some((pair) => pair.includes(claim.id)) ?? false;
-  const flaggedNote = flagged ? <span className={styles.flagged}> (flagged)</span> : null;
+  const flaggedNote = flagged ? <span className={styles.flagged}> (contradiction found)</span> : null;
 
-  // While flagging, the whole statement is one button. Nothing inside it may be a button too.
+  // While comparing, the whole statement is one outlined button. Nothing inside it may be a button too.
   if (flagMode && !run?.solved) {
     const picked = picks.some((pick) => pick.id === claim.id);
     return (
-      <button
-        type="button"
-        className={picked ? `${styles.claimButton} ${styles.claimPicked}` : styles.claimButton}
-        aria-pressed={picked}
-        onClick={() => pickClaim({ id: claim.id, fileId, fileTitle, text: toPlainText(claim.c) })}
-      >
-        {tiePunctuation(claim.c, false).map((item, index) => (
-          <Tied key={index} piece={item.piece} lead={item.lead} trail={item.trail} live={false} />
-        ))}
-        {flaggedNote}
-        {picked ? <span className="visually-hidden"> (picked)</span> : null}
-      </button>
+      <>
+        <button
+          type="button"
+          className={picked ? `${styles.claimButton} ${styles.claimPicked}` : styles.claimButton}
+          aria-pressed={picked}
+          onClick={() => {
+            setRefused(picked);
+            if (!picked) pickClaim({ id: claim.id, fileId, fileTitle, text: toPlainText(claim.c) });
+          }}
+        >
+          {tiePunctuation(claim.c, false).map((item, index) => (
+            <Tied key={index} piece={item.piece} lead={item.lead} trail={item.trail} live={false} />
+          ))}
+          {flaggedNote}
+          {picked ? (
+            <span className={styles.pickedTag}>
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+                <path d="M2.5 8.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" strokeWidth="2.5" />
+              </svg>
+              Picked
+            </span>
+          ) : null}
+        </button>
+        {picked && refused ? (
+          <span className={styles.refused} role="status">
+            {" "}
+            Already picked. Choose a different statement. No time lost.
+          </span>
+        ) : null}
+      </>
     );
   }
 
+  // Outside comparison a statement reads as plain text. Only clues to save are underlined.
   return (
     <>
-      <span className={styles.claim}>
-        {tiePunctuation(claim.c, true).map((item, index) => (
-          <Tied key={index} piece={item.piece} lead={item.lead} trail={item.trail} live />
-        ))}
-      </span>
+      {tiePunctuation(claim.c, true).map((item, index) => (
+        <Tied key={index} piece={item.piece} lead={item.lead} trail={item.trail} live />
+      ))}
       {flaggedNote}
     </>
   );

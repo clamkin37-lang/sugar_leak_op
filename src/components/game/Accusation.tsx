@@ -17,7 +17,7 @@ type Filed = { key: string; guesses: number };
 
 /**
  * The final form: one multiple choice question each for who, how and when (or why).
- * It stays shut until every required contradiction is flagged.
+ * It stays shut until every required contradiction is found.
  */
 export function Accusation() {
   const { run, game, busy, flagMode, accuse } = useGame();
@@ -50,7 +50,7 @@ export function Accusation() {
     const { found, required } = run.progress.contradictions;
     return (
       <p className="muted">
-        The accusation opens once every required contradiction is flagged. So far: {found} of {required}.
+        The report opens once every required contradiction is found. So far: {found} of {required}.
       </p>
     );
   }
@@ -72,7 +72,7 @@ export function Accusation() {
 
   return (
     <section aria-labelledby={`${formId}-heading`}>
-      <h2 id={`${formId}-heading`}>File your accusation</h2>
+      <h2 id={`${formId}-heading`}>File the report</h2>
       <form className={styles.form} onSubmit={onSubmit} noValidate>
         {questions.map((question, index) => (
           <fieldset key={question.id}>
@@ -97,14 +97,14 @@ export function Accusation() {
         ) : null}
 
         <div className="btn-row">
-          {/* While the flag panel is open its button is the main action, so this one steps back. */}
+          {/* While the compare panel is open its button is the main action, so this one steps back. */}
           <button
             type="submit"
             className={flagMode ? "btn" : "btn btn-primary"}
             disabled={!canFile}
             aria-describedby={`${formId}-cost`}
           >
-            File accusation
+            File the report
           </button>
         </div>
         <p id={`${formId}-cost`} className="hint-text">

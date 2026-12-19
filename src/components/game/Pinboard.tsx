@@ -431,13 +431,13 @@ function Board({ storageKey, runMark }: { storageKey: string; runMark: number })
           >
             <option value="">Choose what to pin</option>
             <optgroup label="Evidence tray">
-              <OptionList options={groups.tokens} pinned={pinned} empty="No tokens in your tray yet" />
+              <OptionList options={groups.tokens} pinned={pinned} empty="No clues in your tray yet" />
             </optgroup>
             <optgroup label="Statements">
-              <OptionList options={groups.statements} pinned={pinned} empty="No statements in the open files" />
+              <OptionList options={groups.statements} pinned={pinned} empty="No statements in the open records" />
             </optgroup>
-            <optgroup label="Files">
-              <OptionList options={groups.files} pinned={pinned} empty="No open files" />
+            <optgroup label="Records">
+              <OptionList options={groups.files} pinned={pinned} empty="No open records" />
             </optgroup>
           </select>
         </div>

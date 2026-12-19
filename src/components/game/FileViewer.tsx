@@ -18,7 +18,8 @@ import fx from "./evidence-effects.module.css";
 import styles from "./FileViewer.module.css";
 
 /**
- * Shows one evidence file: a short header, then the body laid out for its type.
+ * Shows one record: a short header, then the body laid out for its type. The internal
+ * file code sits last in the fact list. It is not shown anywhere in the archive list.
  * It has no outer margin. The screen that places it sets the space around it.
  */
 export function FileViewer({ file }: { file: PublicFile }) {
@@ -37,7 +38,7 @@ export function FileViewer({ file }: { file: PublicFile }) {
             <dt>Time:</dt> <dd>{file.timestamp}</dd>
           </div>
           <div>
-            <dt>File ID:</dt> <dd>{file.id}</dd>
+            <dt>File code:</dt> <dd>{file.id}</dd>
           </div>
         </dl>
         {file.watermark ? (

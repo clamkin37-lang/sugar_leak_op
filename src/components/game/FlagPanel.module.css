@@ -1,4 +1,4 @@
-/* Layout for the flag panel. Border, header strip and padding come from .panel in globals.css. */
+/* Layout for the compare panel. Border, header strip and padding come from .panel in globals.css. */
 
 .flag {
   margin: 0 0 16px;
@@ -14,44 +14,109 @@
   margin-bottom: 0;
 }
 
-.slots {
+.prompt {
   margin: 0 0 12px;
 }
 
+/* The picked statements. One fills the row. Two sit side by side when there is room. */
+.slots {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
 .slot {
-  padding: 2px 0;
-}
-
-/* Remove follows the statement. A short statement keeps it close, a long one pushes it to the right edge. */
-.picked {
   display: flex;
-  gap: 12px;
+  gap: 8px;
   align-items: flex-start;
+  min-width: 0;
+  padding: 8px;
+  border: 2px solid var(--osl-cocoa, #351f32);
+  border-radius: var(--radius, 2px);
+  background: var(--osl-vanilla, #fff6de);
+  color: var(--osl-cocoa, #351f32);
 }
 
-.statement {
+/* The letter that the buttons below name: Change A, Change B. */
+.letter {
+  flex: none;
+  width: 28px;
+  border: 2px solid var(--osl-cocoa, #351f32);
+  background: var(--osl-lemon, #ffcb47);
+  color: var(--osl-cocoa, #351f32);
+  font-weight: 800;
+  line-height: 24px;
+  text-align: center;
+}
+
+.picked {
   min-width: 0;
-  overflow-wrap: anywhere;
 }
 
 .source {
-  font-weight: 600;
+  margin: 0 0 2px;
+  font-size: 14px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
-.picked .remove {
+.time {
+  margin-left: 6px;
+  white-space: nowrap;
+}
+
+.statement {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* What the last check said. The notice colors come from globals.css. */
+.outcome {
+  margin: 0 0 12px;
+}
+
+.outcome p {
+  margin: 0;
+}
+
+.outcome .outcomeHead {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-weight: 800;
+}
+
+.check {
   flex: none;
+}
+
+/* Every control is a full thumb target with room between neighbors. */
+.controls {
+  gap: 8px;
+  margin: 0 0 8px;
+}
+
+.controls :global(.btn) {
+  min-height: 44px;
+}
+
+.help {
+  margin: 0 0 12px;
+  font-size: 14px;
 }
 
 .confirmed {
   margin-top: 12px;
-  border-top: 1px solid var(--border);
+  border-top: 2px solid var(--border);
 }
 
 /* One line that opens the list. Tall enough to tap. */
 .summary {
-  padding: 9px 0;
+  padding: 11px 0;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -68,14 +133,8 @@
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 640px) {
-  /* Rows are at least 40px tall, so the taller Remove button never reaches into the next row. */
-  .slot {
-    padding: 8px 0;
-  }
-
-  .picked .remove {
-    min-height: 40px;
-    margin: -8px 0;
+@media (min-width: 700px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
