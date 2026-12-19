@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
+import { bootSound } from "@/lib/client/sound";
 import { Archive } from "./Archive";
 import { Briefing } from "./Briefing";
 import { useGame } from "./GameProvider";
+import { RedactionDnd } from "./RedactionDnd";
 import styles from "./GameScreen.module.css";
 
 /** Shows the right screen for the current phase of the game. */
@@ -12,6 +14,12 @@ export function GameScreen() {
   const { phase, error, tier } = useGame();
   const screenRef = useRef<HTMLDivElement>(null);
   const lastPhase = useRef(phase);
+
+  // The sound player goes in while the briefing is still up, so the first sound of a run
+  // (the folder on Start) is not lost. It stays silent until the first click, tap or key.
+  useEffect(() => {
+    bootSound();
+  }, []);
 
   // Starting the clock swaps the briefing for the archive. Show the new screen from the top
   // and move keyboard focus to its heading, because the button that had focus is gone.
@@ -83,5 +91,12 @@ export function GameScreen() {
     );
   }
 
-  return <div ref={screenRef}>{phase === "briefing" ? <Briefing /> : <Archive />}</div>;
+  // The play screen sits inside the drag and drop provider, so a token can be dragged from the
+  // evidence tray onto a redaction bar. The provider adds no element of its own to the page.
+  const playScreen = (
+    <RedactionDnd>
+      <Archive />
+    </RedactionDnd>
+  );
+  return <div ref={screenRef}>{phase === "briefing" ? <Briefing /> : playScreen}</div>;
 }

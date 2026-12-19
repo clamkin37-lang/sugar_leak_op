@@ -12,6 +12,7 @@ import { FlagPanel } from "./FlagPanel";
 import { useGame } from "./GameProvider";
 import { Hints } from "./Hints";
 import { MeltNotice } from "./MeltNotice";
+import { NotesBoard } from "./NotesBoard";
 import { NoticeBar } from "./NoticeBar";
 import { Result } from "./Result";
 import { SearchBox } from "./SearchBox";
@@ -110,6 +111,7 @@ function FilePane({
  * The play screen. It places every part of the game: the status bar and the
  * feedback line pinned to the top, the search box, the file list, the evidence
  * tray, the reading area, and the accusation, hints and solution under it.
+ * The notes board comes last, across the full width.
  *
  * Wide screens get two columns. A phone gets one column, where the file list
  * and the open file take turns in the same spot.
@@ -364,6 +366,11 @@ export function Archive() {
             </div>
           ) : null}
         </div>
+      </div>
+
+      {/* The notes board comes last and keeps to itself. Nothing pinned there changes the case. */}
+      <div className={styles.notes}>
+        <NotesBoard />
       </div>
     </div>
   );

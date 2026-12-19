@@ -194,6 +194,18 @@
   margin-top: 0;
 }
 
+/* Notes board: its own section under everything else, across the full width, ruled off like the verdict. */
+.notes {
+  min-width: 0;
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.notes h2 {
+  margin-top: 0;
+}
+
 /* Two columns: search, files and the tray on the left, the reading area on the right. */
 
 @media (min-width: 900px) {

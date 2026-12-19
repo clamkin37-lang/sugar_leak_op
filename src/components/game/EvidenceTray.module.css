@@ -47,6 +47,29 @@
   font-size: 14px;
 }
 
+/*
+ * A token can be dragged onto a black bar. RedactionDnd marks a token that can be dragged
+ * right now. The grab cursor and the line that explains dragging are for a mouse or trackpad.
+ * A held finger can drag too, but on a touch screen tapping is the easy way, so the line
+ * stays out of the way there.
+ */
+
+.tray .dragHint {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .name[data-draggable="true"] {
+    cursor: grab;
+  }
+
+  .tray .dragHint {
+    display: block;
+    max-width: 30em;
+    margin-top: 8px;
+  }
+}
+
 /* Choosing a token for a redaction bar */
 
 .tray .prompt:focus {

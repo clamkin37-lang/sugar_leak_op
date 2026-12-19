@@ -1,12 +1,13 @@
 "use client";
 
 import { Fragment } from "react";
+import { SoundToggle } from "@/components/SoundToggle";
 import { clock } from "@/lib/client/files";
 import { useClock, useGame } from "./GameProvider";
 import styles from "./StatusBar.module.css";
 
 /**
- * Time left, progress in one sentence, and the switch for flag mode.
+ * Time left, progress in one sentence, the switch for flag mode and the sound switch.
  * The archive pins it to the top of the window, together with the feedback line.
  *
  * This is the only part of the archive that redraws on every tick of the clock.
@@ -67,6 +68,11 @@ export function StatusBar() {
           {flagMode ? "Stop flagging" : "Flag a contradiction"}
         </button>
       )}
+
+      {/* Says "Sound on" or "Sound off" in words. The choice is kept on this device. */}
+      <span className={styles.sound}>
+        <SoundToggle variant="link" />
+      </span>
 
       <p className="visually-hidden" role="status" aria-live="polite">
         {milestone}

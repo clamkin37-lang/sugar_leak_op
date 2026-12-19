@@ -41,6 +41,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               Sugarworks Industries and everyone in its files are made up. One new set of cases opens each day at
               midnight Eastern.
             </p>
+            {/* The projector page for the pitch. No prefetch: almost nobody goes there. */}
+            <p>
+              <Link href="/demo" prefetch={false}>
+                Demo screen
+              </Link>
+            </p>
           </div>
         </footer>
       </body>

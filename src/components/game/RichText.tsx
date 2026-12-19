@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { toPlainText } from "@/lib/engine/markup";
 import type { Claim, Inline, Rich, Segment } from "@/lib/engine/types";
 import { useGame } from "./GameProvider";
+import { DroppableBar } from "./RedactionDnd";
+import fx from "./evidence-effects.module.css";
 import styles from "./RichText.module.css";
 
 /**
@@ -133,7 +135,7 @@ function InlinePiece({ piece, live }: { piece: Inline; live: boolean }): ReactNo
     case "redaction":
       return <Redaction id={piece.id} value={piece.v} live={live} />;
     case "glitch":
-      return <span className={styles.glitch}>[{piece.v}]</span>;
+      return <span className={fx.glitch}>[{piece.v}]</span>;
   }
 }
 
@@ -186,7 +188,7 @@ function Redaction({ id, value, live }: { id: string; value?: string; live: bool
     );
   }
 
-  return (
+  const bar = (
     <button
       type="button"
       className={pendingRedaction === id ? `${styles.bar} ${styles.barPending}` : styles.bar}
@@ -197,4 +199,7 @@ function Redaction({ id, value, live }: { id: string; value?: string; live: bool
       <span className={styles.barInk}>{BAR_FILL}</span>
     </button>
   );
+  // The wrapper makes the bar a place to drop a token dragged from the evidence tray.
+  // The button itself is unchanged, so tapping it and picking a token works as before.
+  return <DroppableBar redactionId={id}>{bar}</DroppableBar>;
 }

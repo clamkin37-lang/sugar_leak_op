@@ -44,6 +44,12 @@ type Gesture =
   | { kind: "pan"; startX: number; startY: number; fromX: number; fromY: number; moved: boolean; onPhoto: boolean }
   | { kind: "pinch"; startDistance: number; startZoom: number; anchorX: number; anchorY: number };
 
+/**
+ * Photo paths that already failed in this page view. Opening the same file again
+ * goes straight to the placeholder: no second request and no flash of an empty frame.
+ */
+const missingPhotos = new Set<string>();
+
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
@@ -135,7 +141,9 @@ function Osd({ camera, timestamp }: { camera: string; timestamp: string }) {
 
 export function CctvFrame({ src, alt, camera, timestamp }: CctvFrameProps) {
   // What became of the photo, remembered together with the path it was for.
-  const [loaded, setLoaded] = useState<{ src: string; status: Status } | null>(null);
+  const [loaded, setLoaded] = useState<{ src: string; status: Status } | null>(() =>
+    missingPhotos.has(src) ? { src, status: "missing" } : null,
+  );
   // Set while the lightbox is open: the photo it shows and that photo's real size.
   const [enlarged, setEnlarged] = useState<{ src: string; size: Size } | null>(null);
   const photoRef = useRef<HTMLImageElement | null>(null);
@@ -153,6 +161,7 @@ export function CctvFrame({ src, alt, camera, timestamp }: CctvFrameProps) {
 
   const settle = useCallback(
     (next: Status) => {
+      if (next === "missing") missingPhotos.add(src);
       setLoaded((prev) => (prev && prev.src === src && prev.status === next ? prev : { src, status: next }));
     },
     [src],

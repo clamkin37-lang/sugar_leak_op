@@ -1,15 +1,15 @@
 /*
  * The status bar. One row from 700px, which also keeps it short on a phone held sideways.
- * On an upright phone it wraps to two or three short lines: the time and the flag switch,
- * then the progress sentence.
+ * On an upright phone it wraps to two or three short lines: the time, the flag switch and
+ * the sound switch, then the progress sentence.
  */
 
 .bar {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   grid-template-areas:
-    "time action"
-    "progress progress";
+    "time action sound"
+    "progress progress progress";
   gap: 4px 12px;
   align-items: center;
   /* The rule under the bar is drawn by the pinned strip in Archive.module.css, below the feedback line. */
@@ -68,10 +68,17 @@
   white-space: nowrap;
 }
 
+/* The sound switch sits last, so it stays at the right edge when the flag button is gone. */
+.sound {
+  grid-area: sound;
+  display: flex;
+  align-items: center;
+}
+
 @media (min-width: 700px) {
   .bar {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: "time progress action";
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "time progress action sound";
     gap: 0 24px;
   }
 }

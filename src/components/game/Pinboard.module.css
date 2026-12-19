@@ -242,3 +242,16 @@
     border-radius: 0;
   }
 }
+
+/*
+ * The credit link React Flow asks for, in the corner of the board. On a phone it is a 40px
+ * target like every other link. The extra room is unseen padding above and beside the words,
+ * taken back by a negative margin, so the label looks the same and stays in its corner.
+ */
+@media (max-width: 640px), (pointer: coarse) {
+  .canvas :global(.react-flow__attribution a) {
+    display: inline-block;
+    margin: -26px 0 0 -10px;
+    padding: 26px 0 0 10px;
+  }
+}

@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState } from "react";
 import type { FormEvent, MouseEvent } from "react";
+import { useTypingSound } from "@/lib/client/useTypingSound";
 import type { PublicFile } from "@/lib/engine/types";
 import { useGame } from "./GameProvider";
 import styles from "./SearchBox.module.css";
@@ -16,6 +17,8 @@ export function SearchBox() {
   const inputRef = useRef<HTMLInputElement>(null);
   const inputId = useId();
   const hintId = useId();
+  // A key click for each character typed. It is the same for every word, so it tells nothing.
+  const onTyping = useTypingSound();
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -54,6 +57,7 @@ export function SearchBox() {
             type="text"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={onTyping}
             aria-describedby={hintId}
             autoComplete="off"
             autoCapitalize="none"

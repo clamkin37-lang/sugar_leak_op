@@ -344,11 +344,6 @@ function serialize(run: number, state: PinboardState): string | null {
   return JSON.stringify({ v: 1, run, nodes: board.nodes, edges: board.edges });
 }
 
-/** Saves the board now. An empty board removes the entry. */
-export function savePinboard(key: string, run: number, state: PinboardState): void {
-  write(key, serialize(run, state));
-}
-
 export type PinboardSaver = {
   /** Queues a save. Calls in quick succession collapse into one write. */
   schedule: (state: PinboardState) => void;

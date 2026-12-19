@@ -49,18 +49,10 @@
   overflow-wrap: anywhere;
 }
 
-/* The watermark is a plain ruled label, set where a reader looks for it. */
+/* The watermark sits under the file facts. Its look comes from evidence-effects.module.css. */
 
 .header .watermark {
-  display: inline-block;
-  max-width: 100%;
   margin: 10px 0 0;
-  padding: 2px 8px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  font-size: 13px;
-  font-weight: 600;
-  overflow-wrap: anywhere;
 }
 
 /* Body text keeps a comfortable line length. Log tables may use the full width. */
@@ -96,45 +88,10 @@
   font-size: 14px;
 }
 
-/* CCTV still */
+/* CCTV still. The photo frame, its placeholder and the camera facts are drawn by CctvFrame. */
 
 .viewer .figure {
   margin: 0;
-}
-
-.photo {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--border);
-}
-
-.placeholder {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  aspect-ratio: 16 / 9;
-  padding: 12px;
-  border: 1px solid var(--border-strong);
-  background: var(--gray);
-  text-align: center;
-}
-
-.placeholder .placeholderTitle {
-  margin: 0;
-  font-weight: 600;
-}
-
-.placeholder .placeholderCamera {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.figcaption {
-  margin-top: 12px;
 }
 
 .figcaption .caption {

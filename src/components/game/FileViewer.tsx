@@ -12,7 +12,9 @@ import type {
   PublicVoicemail,
   Rich,
 } from "@/lib/engine/types";
+import { CctvFrame } from "./CctvFrame";
 import { RichText } from "./RichText";
+import fx from "./evidence-effects.module.css";
 import styles from "./FileViewer.module.css";
 
 /**
@@ -37,7 +39,7 @@ export function FileViewer({ file }: { file: PublicFile }) {
           </div>
         </dl>
         {file.watermark ? (
-          <p className={styles.watermark}>
+          <p className={`${styles.watermark} ${fx.watermark}`}>
             <span className="visually-hidden">Marked: </span>
             {file.watermark}
           </p>
@@ -118,41 +120,13 @@ function ChatBody({ file }: { file: PublicChat }) {
   );
 }
 
-/** Photo paths that already failed in this page view, so reopening a file does not flash a broken image. */
-const missingPhotos = new Set<string>();
-
 function CctvBody({ file }: { file: PublicCctv }) {
-  const [missing, setMissing] = useState(() => missingPhotos.has(file.image));
+  // The frame draws the camera look on the photo, lets it be enlarged, and prints the camera and
+  // time under it. Until the photo is in public/evidence it shows a labeled placeholder instead.
   return (
     <figure className={`${styles.measure} ${styles.figure}`}>
-      {missing ? (
-        <div className={styles.placeholder}>
-          <p className={styles.placeholderTitle}>Photo not delivered yet</p>
-          <p className={styles.placeholderCamera}>{file.camera}</p>
-        </div>
-      ) : (
-        // A plain img on purpose. The photo may not be in public/evidence yet, and a
-        // failed load has to swap straight to the labeled placeholder.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          className={styles.photo}
-          src={file.image}
-          alt={`Still from ${file.camera}`}
-          width={1280}
-          height={720}
-          onError={() => {
-            missingPhotos.add(file.image);
-            setMissing(true);
-          }}
-        />
-      )}
+      <CctvFrame src={file.image} alt={`Still from ${file.camera}`} camera={file.camera} timestamp={file.timestamp} />
       <figcaption className={styles.figcaption}>
-        <dl className="facts">
-          <dt>Camera</dt>
-          <dd>{file.camera}</dd>
-          <dt>Time</dt>
-          <dd>{file.timestamp}</dd>
-        </dl>
         <p className={styles.caption}>
           <Field file={file} value={file.caption} />
         </p>

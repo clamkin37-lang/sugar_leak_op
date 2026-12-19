@@ -522,12 +522,44 @@ legend {
     padding: 8px 0 5px;
   }
 
+  /*
+   * The four links share one row. They spread across it with at least 8px between them,
+   * and stop spreading at 372px, where the gaps are back to the 18px of a wide screen.
+   */
   .site-nav {
-    gap: 0 18px;
+    justify-content: space-between;
+    gap: 0 8px;
+    max-width: 372px;
   }
 
   .site-nav a {
     display: inline-block;
     padding: 9px 0;
+  }
+
+  /* A link in the footer is a 40px target for a thumb too. */
+  .site-footer a {
+    display: inline-block;
+    padding: 10px 0;
+  }
+}
+
+@media (max-width: 389px) {
+  /* Narrow phones: slightly smaller menu text, so the four links still share one row down to 352px. */
+  .site-nav {
+    font-size: 14px;
+  }
+
+  /* One more pixel of padding keeps each link a 40px target at the smaller size. */
+  .site-nav a {
+    padding: 10px 0;
+  }
+}
+
+@media (max-width: 351px) {
+  /* Too narrow for one row. The menu wraps from the left with even gaps and does not spread. */
+  .site-nav {
+    justify-content: flex-start;
+    gap: 0 16px;
   }
 }

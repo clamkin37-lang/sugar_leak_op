@@ -8,6 +8,8 @@ const LINKS = [
   { href: "/leaderboard", label: "Leaderboard" },
   // No prefetch: this page is rarely the next stop, and its stylesheet would be fetched ahead and left unused.
   { href: "/how-to-play", label: "How to play", prefetch: false },
+  // No prefetch for the same reason: the builder is for writing cases, not for playing them.
+  { href: "/builder", label: "Case builder", prefetch: false },
 ];
 
 /** The main menu in the site header. It marks the page the reader is on. */

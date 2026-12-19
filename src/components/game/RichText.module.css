@@ -112,6 +112,28 @@
   outline-offset: 2px;
 }
 
+/*
+ * A token is being dragged from the evidence tray. Every bar that can take it gets a dashed
+ * line, and the bar it would land on gets a solid one. RedactionDnd sets the two attributes.
+ * Like the focus ring, the line goes on the visible part. The first rule names the element
+ * so it beats the outline RedactionDnd.module.css puts on the whole tap target, whichever
+ * of the two files loads last.
+ */
+
+button.bar[data-drop-ready="true"] {
+  outline: none;
+}
+
+.bar[data-drop-ready="true"] .barInk {
+  outline: 2px dashed var(--brand);
+  outline-offset: 2px;
+}
+
+.bar[data-drop-over="true"] .barInk {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+
 /* The focus ring goes on the visible part, not on the taller tap target around it. */
 
 .token:focus-visible,
@@ -123,13 +145,6 @@
 .bar:focus-visible .barInk {
   outline: 2px solid var(--brand);
   outline-offset: 2px;
-}
-
-/* Audio glitch tag, like [STATIC]. */
-
-.glitch {
-  color: var(--muted);
-  font-style: italic;
 }
 
 /* A statement. Outside flag mode it only carries a thin gray underline. */

@@ -13,6 +13,8 @@
     "check-cases": "tsx --conditions=react-server scripts/check-cases.ts"
   },
   "dependencies": {
+    "@dnd-kit/abstract": "^0.5.4",
+    "@dnd-kit/dom": "^0.5.4",
     "@dnd-kit/react": "^0.5.4",
     "@supabase/supabase-js": "^2.120.1",
     "@xyflow/react": "^13.1.0",

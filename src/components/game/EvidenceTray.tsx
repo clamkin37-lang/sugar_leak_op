@@ -1,15 +1,19 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { richTexts } from "@/lib/client/files";
+import type { Inline, PublicFile } from "@/lib/engine/types";
 import { useGame } from "./GameProvider";
+import { DraggableToken } from "./RedactionDnd";
 import styles from "./EvidenceTray.module.css";
 
 /**
  * The clue tokens the player has collected. When a redaction bar is waiting
- * for an answer the tray turns into the chooser for it.
+ * for an answer the tray turns into the chooser for it. A token in the list can
+ * also be dragged onto a bar, which counts as the same guess.
  */
 export function EvidenceTray() {
-  const { tray, pendingRedaction, busy, removeToken, fillRedaction, chooseRedaction } = useGame();
+  const { game, run, tray, pendingRedaction, busy, removeToken, fillRedaction, chooseRedaction } = useGame();
   const headingId = useId();
   const rootRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -22,6 +26,10 @@ export function EvidenceTray() {
 
   const choosing = pendingRedaction !== null;
   const empty = tray.length === 0;
+  // Dragging only makes sense while the case is open and a file the player holds still has a black bar.
+  const files = game?.files;
+  const anyBar = useMemo(() => hasBlackBar(files ?? []), [files]);
+  const canDrag = run !== null && !run.solved && anyBar;
 
   // The bar the player tapped can be a long way from the tray, most of all on a phone.
   // Opening the chooser brings the tray into view and puts focus on its prompt.
@@ -116,7 +124,9 @@ export function EvidenceTray() {
         <ul className={styles.list}>
           {tray.map((token, index) => (
             <li key={token} className={styles.item}>
-              <span className={styles.name}>{token}</span>
+              <DraggableToken token={token} disabled={!canDrag}>
+                <span className={styles.name}>{token}</span>
+              </DraggableToken>
               <button
                 type="button"
                 className={`btn-link ${styles.remove}`}
@@ -131,10 +141,27 @@ export function EvidenceTray() {
         </ul>
       )}
 
+      {canDrag && !choosing && !empty ? (
+        <p className={`hint-text ${styles.dragHint}`}>
+          Drag a token onto a black bar, or tap the bar and pick one. A wrong token costs 0:15.
+        </p>
+      ) : null}
+
       <p className="visually-hidden" role="status" aria-live="polite">
         {status}
       </p>
     </section>
+  );
+}
+
+const isBlackBar = (piece: Inline): boolean => piece.k === "redaction" && piece.v === undefined;
+
+/** True when any file the player can open still has a redaction that is not filled in. */
+function hasBlackBar(files: PublicFile[]): boolean {
+  return files.some((file) =>
+    richTexts(file).some((rich) =>
+      rich.some((segment) => (segment.k === "claim" ? segment.c.some(isBlackBar) : isBlackBar(segment))),
+    ),
   );
 }
 

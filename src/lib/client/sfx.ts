@@ -2,8 +2,9 @@ import { storage } from "./storage";
 
 /**
  * Sound effects. The names match the files Nyla drops into public/sfx/
- * (see public/sfx/README.md). Playback is wired up in the sound milestone.
- * Until then every call is a safe no-op, so game code can already call it.
+ * (see public/sfx/README.md). The real player lives in sound.ts and plugs
+ * itself in here when a game screen loads. Before that, and whenever sound
+ * is off, every call is a safe no-op, so game code can call it at any time.
  */
 
 export type SfxName =
@@ -22,7 +23,7 @@ let player: Player | null = null;
 let muted: boolean | null = null;
 
 export const sfx = {
-  /** Installs the real player. Called once by the sound milestone's loader. */
+  /** Installs the real player. Called once, by bootSound() in sound.ts. */
   install(next: Player): void {
     player = next;
   },

@@ -33,7 +33,7 @@ import styles from "./RedactionDnd.module.css";
  *
  * Three wrappers, so the tray and the file viewer barely change:
  *   <RedactionDnd>     goes around the play screen (inside GameProvider).
- *   <DraggableToken>   goes around a token button in the evidence tray.
+ *   <DraggableToken>   goes around a token in the evidence tray.
  *   <DroppableBar>     goes around a redaction bar button.
  *
  * A drop calls the same fillRedaction() the tap flow uses, so the server
@@ -54,6 +54,7 @@ type WrappedProps = {
   className?: string;
   disabled?: boolean;
   "aria-disabled"?: boolean | "true" | "false";
+  "data-draggable"?: "true";
   "data-dragging"?: "true";
   "data-drop-ready"?: "true";
   "data-drop-over"?: "true";
@@ -359,7 +360,7 @@ export function RedactionDnd({ children }: { children: React.ReactNode }) {
 type DraggableTokenProps = {
   /** The token text, exactly as it sits in the tray. It is what gets dropped. */
   token: string;
-  /** One element: the token's button. It keeps its own onClick and everything else. */
+  /** One element: the token's button, or its text in a span. It keeps its own onClick and everything else. */
   children: React.ReactElement;
   /** True turns dragging off for this token. Clicking it still works. */
   disabled?: boolean;
@@ -369,26 +370,29 @@ function DraggableTokenInner({ token, children, disabled = false }: DraggableTok
   const id = useId();
   const data = useMemo(() => ({ token }), [token]);
   const child = children as React.ReactElement<WrappedProps>;
+  const off = disabled || isOff(child.props);
   const { ref, isDragSource } = useDraggable({
     id,
     type: TOKEN_TYPE,
     data,
-    disabled: disabled || isOff(child.props),
+    disabled: off,
   });
   const wrappedRef = useWrappedRef("DraggableToken", ref, child.props.ref);
 
   return cloneElement(child, {
     ref: wrappedRef,
     className: joinClasses(child.props.className, styles.token),
+    "data-draggable": off ? undefined : "true",
     "data-dragging": isDragSource ? "true" : undefined,
   });
 }
 
 /**
- * Makes a tray token draggable. Wrap the token's own button, not a row around
- * it. A click or tap on it does exactly what it did before. While it is being
- * dragged the element gets data-dragging="true". A button that is disabled
- * (or aria-disabled) cannot be dragged.
+ * Makes a tray token draggable. Wrap the token's own element (a button, or a
+ * plain span of text), not a row around it. A click or tap on it does exactly
+ * what it did before. The element gets data-draggable="true" while it can be
+ * dragged and data-dragging="true" while it is being dragged. A button that is
+ * disabled (or aria-disabled) cannot be dragged.
  */
 export function DraggableToken(props: DraggableTokenProps) {
   const inside = useContext(InsideRedactionDnd);
