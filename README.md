@@ -1,12 +1,47 @@
 # Operation Sugar Leak
 
+![The Operation Sugar Leak lobby: a pixel art candy factory, the logo, a Play button and today's case folders](docs/screenshots/lobby.jpg)
+
+**Play it: https://sugar-leak-op.vercel.app** (works on a phone, no login)
+
 A daily detective game set inside a leaked candy company archive. There is no map and nothing to walk around. You read the files (emails, chat logs, camera stills, voicemail transcripts, logs and memos), search for the words that open sealed files, fill in what was blacked out, catch two statements that cannot both be true, and name who did it before the clock runs out.
 
 Everyone gets the same cases each day. Three tiers, each with its own countdown: Quick to Melt (5:00), Chewy (10:00) and Hard to Crack (15:00). When the clock hits zero the case melts: the run stops counting for the leaderboard, but you can keep investigating or see the solution.
 
-Built for a candy-themed high school hackathon in December 2026.
+Built in one day, December 19, 2026, by a three person team for a candy-themed high school hackathon.
 
-Live site: https://sugar-leak-op.vercel.app
+## Team
+
+- Ron: story, world, cast and the presentation
+- Nyla: theme, palette, art and sounds
+- Chase: build, accounts and decisions, working with Claude Code (an AI coding assistant)
+
+## Screenshots
+
+| | |
+|---|---|
+| ![A camera still in the Quick to Melt case, with the evidence archive beside it](docs/screenshots/hall-camera.jpg) | ![Compare evidence: one statement picked, a second record open beside it](docs/screenshots/compare-evidence.jpg) |
+| ![A recovered ledger with one name blacked out, and the saved clues that can fill it](docs/screenshots/black-bar.jpg) | ![The loading dock camera still in the Chewy case](docs/screenshots/dock-camera.jpg) |
+
+New players can start with Practice with Pip, a five step case with no timer:
+
+![Practice with Pip, step one of five](docs/screenshots/practice-with-pip.jpg)
+
+## Where the code is
+
+The whole game is in this repo: about 190 files, mostly TypeScript, with 552 automated tests.
+
+| What | Where |
+|---|---|
+| The game rules as pure functions: clue markup, search, black bars, comparisons, the report, scoring, the daily schedule | [`src/lib/engine/`](src/lib/engine) |
+| The API routes. Every guess is checked here, on the server | [`src/app/api/`](src/app/api) |
+| Signed run tokens, case loading and leaderboard storage | [`src/lib/server/`](src/lib/server) |
+| Screens and components | [`src/components/`](src/components) and [`src/app/`](src/app) |
+| The two cases, the schedule and the game settings | [`content/`](content) |
+| The case checker that stops an unfair case from shipping | [`scripts/check-cases.ts`](scripts/check-cases.ts) |
+| Tests | next to the code as `*.test.ts`, plus full playthroughs in [`test/`](test) |
+| Database setup | [`supabase/schema.sql`](supabase/schema.sql) |
+| The build brief the team wrote for the AI assistant, and the task list from the day | [`CLAUDE.md`](CLAUDE.md), [`TODO.md`](TODO.md) |
 
 ## How a case plays
 
@@ -36,7 +71,7 @@ New players can start with Practice with Pip at `/practice`: a five step mystery
 
 ## Not built yet
 
-These are in the team's plans and are not in the demo: Sugar ID accounts, a 10,000 point score with a score chart, untimed play, a highlighter and magnifier for selected text, a notebook with separate views, and share links for cases made in the builder. Both cases are drafts until Ron signs them off, and the hall camera photo for the first case has not been delivered.
+These are in the team's plans and are not in the demo: Sugar ID accounts, a 10,000 point score with a score chart, untimed play, a highlighter and magnifier for selected text, a notebook with separate views, and share links for cases made in the builder. Both cases were written during the hackathon from the team's outlines and are still marked as drafts in their files. Only two cases exist so far, so the daily schedule rotates through them.
 
 ## Stack
 
@@ -104,23 +139,9 @@ Tier names, time limits, time costs and leaderboard titles live in `content/conf
 
 Photos go in `public/evidence/` and sounds in `public/sfx/`. Each folder has a README with the rules and sizes. The list of photos, and what each one must show, is in `CONTENT_GUIDE.md` (section 7), because everything under `public/` can be opened by anyone on the site.
 
-## Project layout
-
-| Path | What is in it |
-|---|---|
-| `content/` | Cases, schedule and game settings |
-| `src/lib/engine/` | The game rules as pure functions: markup, search, redactions, contradictions, accusation, scoring, schedule, validation |
-| `src/lib/server/` | Server-only code: case loading, run tokens, leaderboard storage |
-| `src/app/api/` | The API routes |
-| `src/app/`, `src/components/` | Pages and screens |
-| `scripts/check-cases.ts` | The case checker |
-| `supabase/schema.sql` | Database setup |
-
 ## Credits
 
-- Story and cases: Ron
-- Theming, art and sounds: Nyla
-- Build: Chase, with Claude Code
+Who did what is under Team at the top.
 
 The logo, the factory panorama, the loading dock picture, Pip and the pixel icons were supplied by the team. The hall camera picture for Case 1 was drawn in code by `scripts/make-hall-camera.py` during the build, as a stand-in until the team sends its own.
 
