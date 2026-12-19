@@ -1,36 +1,60 @@
 /*
- * Shared styles for the whole site. Design rules: CLAUDE.md, "Design rules".
- * Light theme only, white page, one brand color, 1px borders, small radius.
- * Component-specific layout lives in CSS Modules next to each component.
+ * Shared styles for the whole site: the candy skin.
+ * Sky at the edges, a vanilla sheet for everything that is read, cocoa text and outlines.
+ * Light only. Component-specific layout lives in CSS Modules next to each component,
+ * and every component reads the variables below, so the look is set here.
  */
 
 :root {
   color-scheme: light;
 
-  --font: var(--font-source-sans), "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  /* The approved palette. Use these names when one specific candy color is meant. */
+  --osl-sky: #64d6ff;
+  --osl-bubblegum: #ff96cb;
+  --osl-apple: #9ae468;
+  --osl-lemon: #ffcb47;
+  --osl-cherry: #ff506f;
+  --osl-vanilla: #fff6de;
+  --osl-mint: #79eac4;
+  --osl-milk-chocolate: #9c523b;
+  --osl-raspberry: #ac1747;
+  --osl-cocoa: #351f32;
 
-  --text: #222;
-  --muted: #5a5a5a;
-  --border: #ddd;
-  --border-strong: #bbb;
-  --gray: #f4f4f4;
-  --white: #fff;
+  /* A rounded plain face for reading, and a pixel face for a few short titles. */
+  --font: var(--font-nunito), "Nunito", "Trebuchet MS", "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-pixelify), "Pixelify Sans", "Courier New", monospace;
 
-  /* The one brand color: Sugarworks purple. Header bar, links, primary button, active tab. */
-  --brand: #584391;
-  --brand-dark: #44337a;
+  /* Roles. Every pair used as text on a surface keeps at least 4.5:1. */
+  --text: var(--osl-cocoa);
+  /* A cocoa tint: 6.5:1 on vanilla, 5.8:1 on the deeper vanilla. */
+  --muted: #6a5265;
+  /* Hairlines inside tables and lists. */
+  --border: #c2b5aa;
+  /* Outlines of controls, panels and the sheet. */
+  --border-strong: var(--osl-cocoa);
+  /* A slightly deeper vanilla, for table header rows and quiet panels. */
+  --gray: #f7e9c3;
+  /* The surface. The name is from the first build: it means "the reading surface", which is vanilla. */
+  --white: var(--osl-vanilla);
+
+  /* Links, the active tab and the selected state. Vanilla text on either is above 6.5:1. */
+  --brand: var(--osl-raspberry);
+  --brand-dark: #850f37;
 
   /* Functional colors. Always paired with words, never used as decoration. */
-  --good: #1f6b34;
-  --bad: #b3261e;
-  --mark: #fff3bf;
+  --good: #1b6332;
+  --bad: var(--osl-raspberry);
+  --mark: var(--osl-lemon);
 
-  --radius: 4px;
-  --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  --radius: 2px;
+  --shadow: 3px 3px 0 var(--osl-cocoa);
 
   --container: 1140px;
   --gutter: 16px;
   --header-height: 52px;
+  /* The space between the edge of the vanilla sheet and what is on it. */
+  --sheet-pad: 24px;
+  --sheet-pad-top: 24px;
 }
 
 *,
@@ -41,14 +65,20 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  background: var(--osl-sky);
 }
 
 body {
+  /* A column, so the footer sits at the bottom of the window on a short page. */
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
   margin: 0;
-  background: var(--white);
+  background: var(--osl-sky);
   color: var(--text);
   font-family: var(--font);
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.5;
 }
 
@@ -57,20 +87,24 @@ h2,
 h3 {
   margin: 0 0 12px;
   line-height: 1.25;
-  font-weight: 700;
+  font-weight: 800;
 }
 
+/* The pixel face is for page titles only. */
 h1 {
-  font-size: 28px;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 h2 {
-  font-size: 20px;
+  font-size: 21px;
   margin-top: 28px;
 }
 
 h3 {
-  font-size: 17px;
+  font-size: 18px;
   margin-top: 20px;
 }
 
@@ -94,9 +128,19 @@ a:hover {
   color: var(--brand-dark);
 }
 
+/*
+ * One focus ring for every surface: a cocoa line with a vanilla halo inside it,
+ * so it shows on pink, mint, yellow and vanilla alike.
+ */
 :focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: 2px;
+  outline: 3px solid var(--osl-cocoa);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--osl-vanilla);
+}
+
+::selection {
+  background: var(--osl-lemon);
+  color: var(--osl-cocoa);
 }
 
 hr {
@@ -118,6 +162,11 @@ textarea {
   color: inherit;
 }
 
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--brand);
+}
+
 /* Layout */
 
 .container {
@@ -127,9 +176,16 @@ textarea {
   padding: 0 var(--gutter);
 }
 
+/*
+ * The main content of every page is a vanilla sheet with a cocoa outline. Documents sit on
+ * vanilla and the sky stays at the edges. No overflow is set here, so a sticky child still sticks.
+ */
 .page {
-  padding-top: 24px;
-  padding-bottom: 48px;
+  width: calc(100% - 2 * var(--gutter));
+  margin: 20px auto 24px;
+  padding: var(--sheet-pad-top) var(--sheet-pad) 40px;
+  border: 2px solid var(--border-strong);
+  background: var(--white);
 }
 
 .muted {
@@ -137,7 +193,7 @@ textarea {
 }
 
 .small {
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .visually-hidden {
@@ -152,19 +208,23 @@ textarea {
   border: 0;
 }
 
-/* Buttons. One solid primary, outline secondary, and a button that looks like a link. */
+/*
+ * Buttons. A cocoa outline and a hard shadow on every one. Lemon is for the main action only.
+ * A pressed button drops its shadow and moves into it. A disabled one has a dashed outline.
+ */
 
 .btn {
   display: inline-block;
-  min-height: 36px;
-  padding: 6px 12px;
-  border: 1px solid var(--border-strong);
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 2px solid var(--border-strong);
   border-radius: var(--radius);
   background: var(--white);
+  box-shadow: var(--shadow);
   color: var(--text);
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 1.4;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.5;
   text-align: center;
   text-decoration: none;
   cursor: pointer;
@@ -176,22 +236,33 @@ textarea {
 }
 
 .btn-primary {
-  border-color: var(--brand);
-  background: var(--brand);
-  color: var(--white);
-  font-weight: 600;
+  background: var(--osl-lemon);
+  color: var(--text);
+  font-size: 18px;
 }
 
 .btn-primary:hover {
-  border-color: var(--brand-dark);
-  background: var(--brand-dark);
-  color: var(--white);
+  background: #ffd970;
+  color: var(--text);
+}
+
+.btn:focus-visible {
+  box-shadow: 0 0 0 3px var(--osl-vanilla);
+}
+
+.btn:active {
+  box-shadow: none;
+  transform: translate(2px, 2px);
 }
 
 .btn:disabled,
 .btn[aria-disabled="true"] {
-  opacity: 0.55;
+  border-style: dashed;
+  background: var(--white);
+  box-shadow: none;
+  color: var(--muted);
   cursor: not-allowed;
+  transform: none;
 }
 
 .btn-link {
@@ -199,7 +270,7 @@ textarea {
   border: 0;
   background: none;
   color: var(--brand);
-  font-weight: 400;
+  font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
@@ -212,7 +283,7 @@ textarea {
 .btn-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
   align-items: center;
 }
 
@@ -226,31 +297,36 @@ textarea {
 .label {
   display: block;
   margin: 0 0 4px;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 700;
 }
 
 .input,
 .select {
   width: 100%;
-  min-height: 36px;
+  min-height: 40px;
   padding: 6px 10px;
-  border: 1px solid var(--border-strong);
+  border: 2px solid var(--border-strong);
   border-radius: var(--radius);
   background: var(--white);
 }
 
+.input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
 .input:focus,
 .select:focus {
-  outline: 2px solid var(--brand);
-  outline-offset: 0;
-  border-color: var(--brand);
+  outline: 3px solid var(--osl-cocoa);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--osl-vanilla);
 }
 
 .hint-text {
   margin: 4px 0 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 fieldset {
@@ -262,7 +338,7 @@ fieldset {
 legend {
   padding: 0;
   margin: 0 0 6px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .choice {
@@ -273,20 +349,23 @@ legend {
 }
 
 .choice input {
-  margin-top: 5px;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 4px 0 0;
 }
 
-/* Tables. Light gray header row, 1px row borders, compact rows. */
+/* Tables. Deeper vanilla header row, hairline rows, one step smaller than body text. */
 
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .table th,
 .table td {
-  padding: 6px 10px;
+  padding: 7px 10px;
   border-bottom: 1px solid var(--border);
   text-align: left;
   vertical-align: top;
@@ -295,7 +374,7 @@ legend {
 .table thead th {
   background: var(--gray);
   border-top: 1px solid var(--border);
-  font-weight: 600;
+  font-weight: 800;
   white-space: nowrap;
 }
 
@@ -318,20 +397,20 @@ legend {
   gap: 4px 20px;
   margin: 0 0 16px;
   padding: 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 2px solid var(--border-strong);
   list-style: none;
 }
 
 .tabs a,
 .tabs button {
   display: block;
-  margin-bottom: -1px;
-  padding: 8px 0;
+  margin-bottom: -2px;
+  padding: 8px 0 5px;
   border: 0;
-  border-bottom: 3px solid transparent;
+  border-bottom: 5px solid transparent;
   background: none;
   color: var(--text);
-  font-weight: 600;
+  font-weight: 800;
   text-decoration: none;
   cursor: pointer;
 }
@@ -357,7 +436,7 @@ legend {
 }
 
 .facts dt {
-  font-weight: 600;
+  font-weight: 800;
 }
 
 .facts dd {
@@ -370,7 +449,7 @@ legend {
   margin: 0 0 12px;
   padding: 0;
   list-style: none;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--muted);
 }
 
@@ -381,26 +460,61 @@ legend {
 .breadcrumb li + li::before {
   content: "/";
   margin: 0 6px;
-  color: var(--border-strong);
+  color: var(--muted);
 }
 
-/* Plain bordered notices. The words carry the meaning, the left rule only helps scanning. */
+/*
+ * Notices. The words carry the meaning. Mint with a check is for what went right,
+ * raspberry is for a problem and always holds the explanation.
+ */
 
 .notice {
   margin: 0 0 16px;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--border-strong);
+  padding: 10px 14px;
+  border: 2px solid var(--border-strong);
   border-radius: var(--radius);
-  background: var(--white);
+  background: var(--gray);
+  color: var(--text);
 }
 
+/*
+ * Mint always comes with a check. The check lives in a wide left border, not in the padding,
+ * so a component that sets its own padding or lays the notice out as a row still gets it.
+ */
 .notice-good {
-  border-left-color: var(--good);
+  position: relative;
+  border-left: 34px solid transparent;
+  background: var(--osl-mint);
+}
+
+/* The check, in cocoa, over the left border. It carries the outline for that side. */
+.notice-good::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: -34px;
+  width: 34px;
+  border: 2px solid var(--border-strong);
+  border-right: 0;
+  border-radius: var(--radius) 0 0 var(--radius);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Cpath fill='%23351F32' d='M7 1h2v1H7zM6 2h2v1H6zM5 3h2v1H5zM0 4h2v1H0zM4 4h2v1H4zM1 5h4v1H1zM2 6h2v1H2z'/%3E%3C/svg%3E")
+    no-repeat right 2px center / 18px 18px;
 }
 
 .notice-bad {
-  border-left-color: var(--bad);
+  background: var(--osl-raspberry);
+  color: var(--osl-vanilla);
+}
+
+/* Raspberry links and quiet text would vanish on raspberry. */
+.notice-bad a:not(.btn),
+.notice-bad .btn-link,
+.notice-bad .muted,
+.notice-bad .hint-text,
+.notice-bad .text-bad,
+.notice-bad .text-good {
+  color: inherit;
 }
 
 .notice p:last-child {
@@ -418,148 +532,269 @@ legend {
 /* Bordered section, used sparingly: a panel that needs a visible edge. */
 
 .panel {
-  border: 1px solid var(--border);
+  border: 2px solid var(--border-strong);
   border-radius: var(--radius);
   background: var(--white);
 }
 
 .panel-head {
   padding: 8px 12px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 2px solid var(--border-strong);
   background: var(--gray);
-  font-weight: 600;
+  font-weight: 800;
 }
 
 .panel-body {
   padding: 12px;
 }
 
-/* Site header and footer */
+/* Site header: one compact cocoa bar. Sprite, name, then the menu. */
 
 .site-header {
-  background: var(--brand);
-  color: var(--white);
+  background: var(--osl-cocoa);
+  color: var(--osl-vanilla);
 }
 
 .site-header .container {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 0 24px;
   min-height: var(--header-height);
 }
 
+/* The name never wraps, so "Sugar" and "Leak" always stay together. */
 .site-name {
-  color: var(--white);
-  font-size: 18px;
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--osl-vanilla);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .site-name:hover {
-  color: var(--white);
+  color: var(--osl-vanilla);
   text-decoration: underline;
+}
+
+/* The magnifier sprite, at twice its 15 pixels. */
+.site-mark {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  image-rendering: pixelated;
 }
 
 .site-nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 18px;
+  gap: 0 22px;
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 15px;
+  font-size: 16px;
+  font-weight: 700;
 }
 
+/* The line under each link is always there, so marking the current page moves nothing. */
 .site-nav a {
-  color: var(--white);
+  display: block;
+  padding: 11px 0 8px;
+  border-bottom: 3px solid transparent;
+  color: var(--osl-vanilla);
   text-decoration: none;
 }
 
-.site-nav a:hover,
-.site-nav a[aria-current="page"] {
-  color: var(--white);
-  text-decoration: underline;
+.site-nav a:hover {
+  border-bottom-color: var(--osl-vanilla);
+  color: var(--osl-vanilla);
 }
 
-.site-header :focus-visible {
-  outline-color: var(--white);
+.site-nav a[aria-current="page"] {
+  border-bottom-color: var(--osl-lemon);
 }
+
+/* On cocoa the ring is lemon, and it stays inside the bar. */
+.site-header :focus-visible {
+  outline-color: var(--osl-lemon);
+  box-shadow: none;
+}
+
+.site-nav a:focus-visible {
+  outline-offset: 0;
+}
+
+/* Site footer: a strip of grass under the sky. */
 
 .site-footer {
-  margin-top: 32px;
-  padding: 20px 0;
-  border-top: 1px solid var(--border);
-  background: var(--gray);
-  color: var(--muted);
-  font-size: 14px;
+  margin-top: auto;
+  padding: 12px 0;
+  border-top: 2px solid var(--osl-cocoa);
+  background: var(--osl-apple);
+  color: var(--osl-cocoa);
+  font-size: 15px;
+}
+
+.site-footer .container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 24px;
 }
 
 .site-footer p {
-  margin: 0 0 4px;
+  margin: 0;
+}
+
+.site-footer-links {
+  display: flex;
+  gap: 0 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer a {
+  color: var(--osl-cocoa);
+  font-weight: 700;
+}
+
+@media (max-width: 820px) {
+  /* No room for the name and the menu side by side: the name takes its own row, the menu the next. */
+  .site-header .container {
+    display: block;
+    min-height: 0;
+    /* Room for the focus ring of a menu link, which would otherwise spill onto the page. */
+    padding-bottom: 3px;
+  }
+
+  /* With its padding the name is a 44px target for a thumb. */
+  .site-name {
+    display: flex;
+    width: fit-content;
+    padding: 7px 0;
+  }
 }
 
 @media (max-width: 640px) {
+  :root {
+    --sheet-pad: var(--gutter);
+    --sheet-pad-top: 16px;
+  }
+
+  body {
+    font-size: 16px;
+  }
+
   h1 {
     font-size: 24px;
   }
 
-  /* Comfortable tap targets on phones. */
+  h2 {
+    font-size: 19px;
+  }
+
+  h3 {
+    font-size: 17px;
+  }
+
+  .small,
+  .hint-text,
+  .table {
+    font-size: 14px;
+  }
+
+  /* The sheet runs edge to edge and fills the window: no side outline, no lost width. */
+  .page {
+    flex: 1 0 auto;
+    width: 100%;
+    margin: 0;
+    padding-bottom: 32px;
+    border: 0;
+  }
+
+  /* Touch targets: 44px tall, 8px or more between neighbors. */
   .btn,
   .input,
   .select {
-    min-height: 40px;
+    min-height: 44px;
   }
 
-  /* The site name on its own line with the menu under it. Each link is a 40px target for a thumb. */
-  .site-header .container {
-    display: block;
-    min-height: 0;
+  .btn {
+    padding: 8px 14px;
   }
 
+  .btn-primary {
+    font-size: 17px;
+  }
+
+  .choice {
+    min-height: 44px;
+    padding: 9px 0;
+  }
+
+  .tabs a,
+  .tabs button {
+    padding: 10px 0 5px;
+  }
+
+  /* A slightly smaller name, so it stays on one line down to the narrowest phone. */
   .site-name {
-    display: inline-block;
-    padding: 8px 0 5px;
+    font-size: 20px;
   }
 
   /*
    * The four links share one row. They spread across it with at least 8px between them,
-   * and stop spreading at 372px, where the gaps are back to the 18px of a wide screen.
+   * and stop spreading at 400px, where the gaps are back to those of a wide screen.
    */
   .site-nav {
     justify-content: space-between;
     gap: 0 8px;
-    max-width: 372px;
-  }
-
-  .site-nav a {
-    display: inline-block;
-    padding: 9px 0;
-  }
-
-  /* A link in the footer is a 40px target for a thumb too. */
-  .site-footer a {
-    display: inline-block;
-    padding: 10px 0;
-  }
-}
-
-@media (max-width: 389px) {
-  /* Narrow phones: slightly smaller menu text, so the four links still share one row down to 352px. */
-  .site-nav {
+    max-width: 400px;
     font-size: 14px;
   }
 
-  /* One more pixel of padding keeps each link a 40px target at the smaller size. */
   .site-nav a {
     padding: 10px 0;
   }
+
+  /* A link in the footer is a 44px target for a thumb too. */
+  .site-footer {
+    padding: 10px 0 4px;
+  }
+
+  .site-footer a {
+    display: inline-block;
+    padding: 11px 0;
+  }
 }
 
-@media (max-width: 351px) {
-  /* Too narrow for one row. The menu wraps from the left with even gaps and does not spread. */
+@media (max-width: 374px) {
+  /* Too narrow for one row of four. Two tidy rows of two, from the left. */
   .site-nav {
-    justify-content: flex-start;
-    gap: 0 16px;
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    justify-content: start;
+    gap: 0 28px;
+  }
+}
+
+/* Nothing moves for a reader who asked for less motion. End states still apply, and scripts still hear the end. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-delay: 0s !important;
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-delay: 0s !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
   }
 }

@@ -3,12 +3,7 @@
 import { useSyncExternalStore } from "react";
 import styles from "./NextReset.module.css";
 
-const MINUTE_MS = 60_000;
-
-/**
- * Wakes the countdown once a second. The value it reads is whole minutes,
- * so the sentence itself only re-renders when the minute changes.
- */
+/** Wakes the countdown once a second. */
 function subscribe(onTick: () => void): () => void {
   const timer = window.setInterval(onTick, 1000);
   return () => window.clearInterval(timer);
@@ -19,11 +14,15 @@ function serverSnapshot(): number | null {
   return null;
 }
 
+function two(value: number): string {
+  return String(value).padStart(2, "0");
+}
+
 function count(amount: number, unit: string): string {
   return `${amount} ${unit}${amount === 1 ? "" : "s"}`;
 }
 
-/** Whole minutes as "11 hours 14 minutes", "2 hours" or "1 minute". */
+/** Whole minutes as "11 hours 14 minutes", "2 hours" or "1 minute". For a screen reader. */
 function inWords(totalMinutes: number): string {
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
@@ -32,23 +31,40 @@ function inWords(totalMinutes: number): string {
 }
 
 /**
- * "New cases open in 11 hours 14 minutes." `resetAt` is the next midnight in
- * New York, in ms since epoch. The line has no words on the server or before
- * the page has hydrated, because the countdown comes from the reader's own
- * clock. It keeps its height the whole time, so nothing below it jumps when
- * the words arrive.
+ * The time until the next cases open, as a clock: "09:46:12". `resetAt` is the
+ * next midnight in New York, in ms since epoch. The digits come from the
+ * reader's own clock, so the server and the first paint show a placeholder of
+ * the same width and nothing next to it moves when the digits arrive. A screen
+ * reader gets the time in words, to the minute, in place of the ticking digits.
  */
 export function NextReset({ resetAt }: { resetAt: number }) {
-  const minutesLeft = useSyncExternalStore(
+  const secondsLeft = useSyncExternalStore(
     subscribe,
-    // Rounded up, so the last minute reads "1 minute" and never "0 minutes".
-    () => Math.max(0, Math.ceil((resetAt - Date.now()) / MINUTE_MS)),
+    // Rounded up, so the last second reads 00:00:01 and never a stale zero.
+    () => Math.max(0, Math.ceil((resetAt - Date.now()) / 1000)),
     serverSnapshot,
   );
 
-  let text = "";
-  if (minutesLeft === 0) text = "New cases are open. Reload the page to see them.";
-  else if (minutesLeft !== null) text = `New cases open in ${inWords(minutesLeft)}.`;
+  if (secondsLeft === null) {
+    return (
+      <span className={styles.clock} aria-hidden="true">
+        --:--:--
+      </span>
+    );
+  }
 
-  return <p className={styles.line}>{text}</p>;
+  if (secondsLeft === 0) return <span className={styles.open}>Open now. Reload the page.</span>;
+
+  const hours = Math.floor(secondsLeft / 3600);
+  const minutes = Math.floor((secondsLeft % 3600) / 60);
+  const seconds = secondsLeft % 60;
+
+  return (
+    <>
+      <span className={styles.clock} aria-hidden="true">
+        {two(hours)}:{two(minutes)}:{two(seconds)}
+      </span>
+      <span className="visually-hidden">{inWords(Math.ceil(secondsLeft / 60))}</span>
+    </>
+  );
 }

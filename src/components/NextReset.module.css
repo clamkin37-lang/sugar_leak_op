@@ -1,4 +1,9 @@
-/* One line of body text is held open before the countdown arrives, so the page does not shift. */
-.line {
-  min-height: 1.5em;
+/* Digits of one width each, so the clock does not shake as it counts down. */
+.clock {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.open {
+  font-size: 17px;
 }
