@@ -1,36 +1,108 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Operation Sugar Leak
 
-## Getting Started
+A daily detective game set inside a leaked candy company archive. There is no map and nothing to walk around. You read the files (emails, chat logs, camera stills, voicemail transcripts, logs and memos), search for the words that open sealed files, fill in what was blacked out, catch two statements that cannot both be true, and name who did it before the clock runs out.
 
-First, run the development server:
+Everyone gets the same cases each day. Three tiers, each with its own countdown: Quick to Melt (5:00), Chewy (10:00) and Hard to Crack (15:00). When the clock hits zero the case melts: the run stops counting for the leaderboard, but you can keep investigating or see the solution.
+
+Built for a candy-themed high school hackathon in December 2026.
+
+Live site: https://sugar-leak-op.vercel.app
+
+## How a case plays
+
+1. Read the briefing and start the clock.
+2. Open files. Tap names, times and codenames to collect them in your evidence tray.
+3. Search exact words you found to unlock sealed files.
+4. Tap a black bar and pick the token that belongs under it.
+5. Flag two statements that contradict each other.
+6. Once every required contradiction is flagged, file your accusation.
+7. Post your time under a nickname and copy your result to share.
+
+Penalties are added to your time: wrong redaction 0:15, wrong contradiction 0:30, wrong accusation 1:00, hint 1:00.
+
+## Stack
+
+- Next.js (App Router) with TypeScript and CSS Modules
+- Vercel for hosting. Every push to `main` deploys.
+- Supabase (Postgres) for the leaderboard only. Only the server talks to it, with the secret key. Row level security is on with no policies, so the public key cannot read or write anything.
+- zod to validate case files
+- vitest for tests
+
+The answers never reach the browser. Case files are loaded on the server only, locked files are sent only after they are unlocked, and every guess is checked by the server. Each run is a signed token (HMAC-SHA256), and the server works out the final time itself.
+
+## Run it locally
+
+You need Node 20.9 or newer.
+
+```bash
+npm install
+```
+
+```bash
+cp .env.example .env.local
+```
+
+Fill in `.env.local`:
+
+| Variable | What it is |
+|---|---|
+| `SESSION_SECRET` | Any long random string. Signs run tokens. |
+| `SUPABASE_URL` | Your Supabase project URL. Optional. |
+| `SUPABASE_SECRET_KEY` | The Supabase secret key (never the publishable key). Optional. |
+
+The game is fully playable with no Supabase settings. The leaderboard just stays closed.
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+To set up the leaderboard, create a Supabase project and run `supabase/schema.sql` once in its SQL editor.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Other commands:
 
-## Learn More
+| Command | What it does |
+|---|---|
+| `npm run check-cases` | Checks every case file and explains any problem in plain English |
+| `npm test` | Runs the tests |
+| `npm run lint` | Lints the code |
+| `npm run typecheck` | Type-checks the code |
+| `npm run build` | Checks the cases, then builds for production |
 
-To learn more about Next.js, take a look at the following resources:
+`/api/health` reports whether the database and the session secret are set up. It never shows their values.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Add a case
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Cases are JSON files in `content/cases/`. `CONTENT_GUIDE.md` has the full format, a template for each file type, and the fairness checklist. The short version:
 
-## Deploy on Vercel
+1. Write the case and save it as `content/cases/<case-id>.json`.
+2. Import it in `content/cases/index.ts` and add it to the list.
+3. Add it to `content/schedule.json` under the date and tier it should run on. Dates with no entry rotate through the cases of each tier.
+4. Run `npm run check-cases` and fix what it reports.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Tier names, time limits, penalties and rank badges live in `content/config.json`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Photos go in `public/evidence/` and sounds in `public/sfx/`. Each folder has a README with the exact filenames and sizes.
+
+## Project layout
+
+| Path | What is in it |
+|---|---|
+| `content/` | Cases, schedule and game settings |
+| `src/lib/engine/` | The game rules as pure functions: markup, search, redactions, contradictions, accusation, scoring, schedule, validation |
+| `src/lib/server/` | Server-only code: case loading, run tokens, leaderboard storage |
+| `src/app/api/` | The API routes |
+| `src/app/`, `src/components/` | Pages and screens |
+| `scripts/check-cases.ts` | The case checker |
+| `supabase/schema.sql` | Database setup |
+
+## Credits
+
+- Story and cases: Ron
+- Theming, photos and sounds: Nyla
+- Build: Chase, with Claude Code
+
+Sound credits (source and license for each file) are listed in `public/sfx/README.md`.
+
+Sugarworks Industries and everyone in its files are fictional.

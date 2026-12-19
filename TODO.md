@@ -30,7 +30,13 @@ Order today (Chase's call): backend first, then git, Vercel and Supabase, then t
 - [x] Tests (428), plus full playthroughs of both cases through the engine and the route handlers
 - [x] Case 1 played end to end over real HTTP on a local production build
 - [ ] Independent review pass on the backend, fixes applied
-- [ ] Score submit and leaderboard read checked against the live Supabase project
+- [x] Score submit and leaderboard read checked against the live Supabase project (test row deleted afterward)
+- [x] Case 1 played end to end on https://sugar-leak-op.vercel.app
+
+### Frontend foundation
+- [x] Shared styles (globals.css), site header and footer, Source Sans 3
+- [x] Browser API client, local storage helpers, game state provider with live countdown
+- [ ] Screens being built in a separate working copy (branch `ui-build`), then merged here
 
 ### M1: Archive core UI
 - [ ] Briefing screen
@@ -89,13 +95,17 @@ Order today (Chase's call): backend first, then git, Vercel and Supabase, then t
 - Ron, Case 1: the brief has Chef Mint giving his alibi at 1:05 PM, but "stayed in the lobby until 3:00 PM" cannot be said at 1:05. The draft keeps a 1:05 PM message and puts the alibi in a 3:05 PM message. Chef Mint is the culprit (the manual's version blames Penny). He ate the tray, signed the ledger out of habit, then tore out the page.
 - Ron, Case 2: culprit is Baron Butterscotch with the manual's insurance motive. Invented details: he signed out sour dust tin 2, the dock cart is a kitchen cart carrying ledger boxes, the second voice on VM_882 is never named, Lord Truffle is safe at the audit office. A third locked file (the original audit) opens with AUDIT.
 - Ron, Case 2: three contradictions are required now (alibi vs badge swipe, supply denial vs tin 2, formula "in its case" vs the 6:00 PM audit), so the motive has to be proven. Drop the third to optional if it plays too long.
-- Chase: the Vercel site address, so the live site can be tested from the build machine.
 
 - Ron: Case 1 and Case 2 are drafts built from the brief's outlines with the manual's cast. Culprits are placeholders until Ron confirms.
 - Chase: middle tier name is still "Chewy". Keep it?
 - Chase: does Case 2 need its own time limit, or is 10:00 fine?
-- Chase: 2 to 3 reference sites for the UI (design rules step 1). If none, I pick them.
+- Chase: reference sites for the UI (design rules step 1). The three I picked (CourtListener, DocumentCloud, Lichess) block automated browsers, so no reference screenshots exist. Sizing was taken from the published stylesheets of Bootstrap 3, GOV.UK and Wikipedia's Codex tokens instead. Send a URL or screenshots to compare against.
 - Design conflict to settle before M4: the design rules ban themes, monospace and retro effects, but the brief's M4 asks for CCTV grain, scanlines and a mono timestamp. Proposal: keep the site plain and confine the CCTV treatment to the photo frame itself.
+
+## Housekeeping before the day ends
+
+- Remove the five hosts added to the Default cloud environment's allowed list (sugar-leak-op.vercel.app, www.courtlistener.com, lichess.org, lichess1.org, www.documentcloud.org), unless Chase wants to keep the Vercel one.
+- The `sugar_leak_op` cloud environment exists but is unused by this session.
 
 ## Placeholders still to fill
 
