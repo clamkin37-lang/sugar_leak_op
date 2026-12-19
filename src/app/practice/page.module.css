@@ -1,0 +1,8 @@
+/* One of the few short titles set in the pixel face. */
+.title {
+  font-family: var(--font-display, "Courier New", monospace);
+}
+
+.lede {
+  margin: 0 0 20px;
+}
