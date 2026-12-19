@@ -156,14 +156,14 @@ textarea {
 
 .btn {
   display: inline-block;
-  min-height: 38px;
-  padding: 7px 14px;
+  min-height: 36px;
+  padding: 6px 12px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
   background: var(--white);
   color: var(--text);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.4;
   text-align: center;
   text-decoration: none;
@@ -179,6 +179,7 @@ textarea {
   border-color: var(--brand);
   background: var(--brand);
   color: var(--white);
+  font-weight: 600;
 }
 
 .btn-primary:hover {
@@ -232,7 +233,7 @@ textarea {
 .input,
 .select {
   width: 100%;
-  min-height: 38px;
+  min-height: 36px;
   padding: 6px 10px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
@@ -280,7 +281,7 @@ legend {
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .table th,
@@ -356,7 +357,7 @@ legend {
 }
 
 .facts dt {
-  color: var(--muted);
+  font-weight: 600;
 }
 
 .facts dd {
@@ -501,6 +502,13 @@ legend {
 @media (max-width: 640px) {
   h1 {
     font-size: 24px;
+  }
+
+  /* Comfortable tap targets on phones. */
+  .btn,
+  .input,
+  .select {
+    min-height: 40px;
   }
 
   .site-header .container {

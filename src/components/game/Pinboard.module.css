@@ -1,0 +1,244 @@
+/*
+ * The notes board. Colors, borders and radius come from globals.css.
+ * React Flow ships its stylesheet inside a CSS layer, so the plain rules in
+ * this file always win over it, whatever order the two are loaded in.
+ */
+
+.root {
+  margin: 0 0 24px;
+}
+
+/* "Pin something": the label sits above the list, the button beside it. */
+
+.pinForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.pinField {
+  flex: 1 1 220px;
+  min-width: 0;
+  max-width: 480px;
+}
+
+/* The board itself: a plain bordered box. */
+
+.canvas {
+  position: relative;
+  width: 100%;
+  height: 440px;
+  min-height: 240px;
+  /* Never taller than most of the screen, so there is always page left to scroll by. */
+  max-height: 70vh;
+  max-height: 70svh;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--white);
+  overflow: hidden;
+
+  --xy-background-color: var(--white);
+  --xy-attribution-background-color: var(--white);
+  --xy-edge-stroke: var(--bad);
+  --xy-edge-stroke-selected: var(--bad);
+  --xy-edge-stroke-width: 1.5;
+  --xy-connectionline-stroke: var(--bad);
+  --xy-connectionline-stroke-width: 1.5;
+}
+
+/* Light only, whatever the visitor's system setting is. */
+.canvas :global(.react-flow) {
+  color-scheme: light;
+}
+
+.emptyNote {
+  max-width: min(460px, calc(100% - 24px));
+  margin: 12px;
+  color: var(--muted);
+  font-size: 14px;
+  pointer-events: none;
+}
+
+/* A pin: a plain bordered box with the kind above the text. */
+
+.pin {
+  position: relative;
+  width: max-content;
+  /* Wide enough that the top dot and the word Remove never crowd each other. */
+  min-width: 150px;
+  max-width: 220px;
+  padding: 6px 10px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.canvas :global(.react-flow__node.selected) .pin {
+  border-color: var(--brand);
+  outline: 1px solid var(--brand);
+}
+
+.pinHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 2px;
+}
+
+.pinKind {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.pinRemove {
+  position: relative;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* The word stays small. The area that takes a tap is 40px tall. */
+.pinRemove::after {
+  content: "";
+  position: absolute;
+  inset: -8px -10px -14px;
+}
+
+.pinText {
+  margin: 0;
+  font-size: 14px;
+}
+
+.pinDetail {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* The dots a line is drawn from. One on each side of a pin. */
+
+.canvas :global(.react-flow__handle) {
+  width: 9px;
+  height: 9px;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+  background: var(--white);
+}
+
+/* A wider area around each dot, so it is easy to grab. */
+.canvas :global(.react-flow__handle)::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+}
+
+.canvas :global(.react-flow__handle.connectingfrom),
+.canvas :global(.react-flow__handle.connectingto),
+.canvas :global(.react-flow__handle.clickconnecting) {
+  border-color: var(--brand);
+  background: var(--brand);
+}
+
+/* Only where there is a real pointer. On a touch screen a hover sticks after a tap. */
+@media (hover: hover) {
+  .canvas :global(.react-flow__handle:hover) {
+    border-color: var(--brand);
+    background: var(--brand);
+  }
+}
+
+/* Lines: thin and red, thicker while selected. No arrowheads. */
+
+.canvas :global(.react-flow__edge-path) {
+  stroke-linecap: round;
+}
+
+.canvas :global(.react-flow__edge.selected) :global(.react-flow__edge-path) {
+  stroke-width: 3.5;
+}
+
+.canvas :global(.react-flow__connection-path) {
+  stroke-dasharray: 5 4;
+}
+
+/* Under the board. */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin: 8px 0 0;
+}
+
+.linkButton {
+  min-height: 36px;
+  padding: 6px 0;
+  font-size: 15px;
+}
+
+.linkButton:disabled {
+  color: var(--muted);
+  text-decoration: none;
+  cursor: not-allowed;
+}
+
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .canvas {
+    height: 360px;
+  }
+
+  .linkButton {
+    min-height: 40px;
+  }
+}
+
+/* Fingers: bigger dots, and a 40px area that reaches out from the pin rather than into it. */
+@media (pointer: coarse) {
+  .linkButton {
+    min-height: 40px;
+  }
+
+  .canvas :global(.react-flow__handle) {
+    width: 13px;
+    height: 13px;
+  }
+
+  .canvas :global(.react-flow__handle-top)::after {
+    inset: -24px -14px -4px;
+    border-radius: 0;
+  }
+
+  .canvas :global(.react-flow__handle-bottom)::after {
+    inset: -4px -14px -24px;
+    border-radius: 0;
+  }
+
+  .canvas :global(.react-flow__handle-left)::after {
+    inset: -14px -4px -14px -24px;
+    border-radius: 0;
+  }
+
+  .canvas :global(.react-flow__handle-right)::after {
+    inset: -14px -24px -14px -4px;
+    border-radius: 0;
+  }
+}

@@ -1,0 +1,358 @@
+/*
+ * Case builder. A plain form page: sections with h2s, the label above each
+ * field, and the check beside the form on wide screens.
+ * Shared classes (.field, .input, .btn, .table, .notice) come from globals.css.
+ * Where a rule here adjusts one of those, it uses two classes so it wins
+ * whatever order the stylesheets load in.
+ */
+
+.status {
+  margin: 0;
+}
+
+/* Page layout: one column, with the check as a side column from 1000px. */
+
+.layout {
+  display: block;
+}
+
+.main,
+.output {
+  min-width: 0;
+}
+
+@media (min-width: 1000px) {
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    column-gap: 32px;
+    align-items: start;
+  }
+
+  .main {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .output {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  /* Stays in view while the form scrolls, so the check is always readable. */
+  .side {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: 12px;
+    max-height: calc(100vh - 24px);
+    margin-top: 28px;
+    padding-left: 24px;
+    border-left: 1px solid var(--border);
+    overflow-y: auto;
+  }
+
+  .side h2 {
+    margin-top: 0;
+  }
+}
+
+/* Field rows: side by side on wide screens, stacked on phones. */
+
+.cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 16px;
+}
+
+@media (min-width: 641px) {
+  .cols2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cols13 {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+}
+
+/* Text boxes grow downward only, so dragging one never pushes the page sideways. */
+
+.area {
+  display: block;
+  resize: vertical;
+}
+
+/* A label with the markup buttons beside it. */
+
+.labelRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 0 0 4px;
+}
+
+.labelRow .fieldLabel {
+  margin: 0;
+}
+
+.markup {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.markup .markupBtn {
+  min-height: 28px;
+  padding: 2px 8px;
+  font-size: 13px;
+}
+
+.markupNote {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* Checkbox with its label. */
+
+.check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 36px;
+  margin: 0 0 10px;
+}
+
+.check .checkBox {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.confirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* One file: a collapsible block headed by its id and title. */
+
+.file {
+  margin: 0 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.fileHead {
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: var(--gray);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.file[open] > .fileHead {
+  border-bottom: 1px solid var(--border);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.fileId {
+  font-weight: 600;
+}
+
+.fileMeta {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.fileBody {
+  padding: 12px 12px 4px;
+}
+
+.fileTools {
+  margin: 0 0 14px;
+}
+
+.typeFacts {
+  margin: 0 0 14px;
+}
+
+.addFile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  max-width: 420px;
+}
+
+.addFile .addSelect {
+  flex: 1 1 160px;
+  width: auto;
+}
+
+/* Lists of small things inside a section: chat messages, questions, contradictions. */
+
+.item {
+  padding: 12px 0 2px;
+  border-top: 1px solid var(--border);
+}
+
+.itemHead {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+
+.itemTools {
+  margin: 0 0 14px;
+}
+
+.listEnd {
+  margin: 0 0 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.optionRow {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+
+.optionRow .optionInput {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}
+
+.optionRow .optionRemove {
+  flex: none;
+}
+
+/* The log grid: one text box per cell. It scrolls sideways inside .table-wrap. */
+
+.gridWrap {
+  /* Positioned, so nothing inside can stick out past the sideways scroll. */
+  position: relative;
+  margin: 0 0 10px;
+}
+
+.grid .gridCell {
+  padding: 4px 6px 4px 0;
+  vertical-align: middle;
+}
+
+.grid .gridInput {
+  min-width: 120px;
+  font-size: 16px;
+}
+
+.grid .rowNum {
+  width: 1%;
+  padding-left: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.grid .rowTools {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.rowTools .rowBtn {
+  padding-right: 8px;
+  padding-left: 8px;
+  font-size: 14px;
+}
+
+.rowTools .rowBtn + .rowBtn {
+  margin-left: 4px;
+}
+
+/* The check panel. */
+
+.checkList {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 15px;
+}
+
+.checkList li {
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+
+/* Output. */
+
+.outputRow {
+  margin: 0 0 12px;
+}
+
+.jsonBox {
+  margin: 0 0 14px;
+}
+
+.jsonBox summary {
+  padding: 8px 0;
+  cursor: pointer;
+}
+
+.shareLink {
+  overflow-wrap: anywhere;
+}
+
+/* The browser's own file chooser, with its button drawn like the other buttons. */
+
+.filePick {
+  max-width: 100%;
+  min-height: 40px;
+}
+
+.filePick::file-selector-button {
+  min-height: 36px;
+  margin-right: 10px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.filePick::file-selector-button:hover {
+  background: var(--gray);
+}
+
+@media (max-width: 640px) {
+  /* Tap targets of at least 40px on phones. */
+  .markup .markupBtn {
+    min-height: 40px;
+    padding: 6px 10px;
+    font-size: 14px;
+  }
+
+  .check {
+    min-height: 40px;
+  }
+
+  .grid .gridInput {
+    min-width: 150px;
+  }
+
+  .linkBtn {
+    min-height: 40px;
+  }
+
+  .filePick::file-selector-button {
+    min-height: 40px;
+  }
+
+  .fileHead {
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+}
