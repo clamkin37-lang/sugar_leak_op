@@ -11,6 +11,8 @@ const sourceSans = Source_Sans_3({
 });
 
 export const metadata: Metadata = {
+  // The live address, so the link preview image resolves to a full URL.
+  metadataBase: new URL("https://sugar-leak-op.vercel.app"),
   title: {
     default: "Operation Sugar Leak",
     template: "%s | Operation Sugar Leak",
