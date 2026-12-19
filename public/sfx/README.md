@@ -30,15 +30,15 @@ Voicemail audio does not go here. It goes in `public/evidence/`.
 
 ## Credits
 
-Fill in one row per sound. The main README copies this table.
+Every file in this folder right now is a placeholder made by a script, so the game is not silent. To replace one, save the new MP3 over it with the same name and update its row. The main README copies this table.
 
 | File | Source (site and link, or who recorded it) | License |
 |---|---|---|
-| `folder-open.mp3` | | |
-| `paper-shuffle.mp3` | | |
-| `search-type.mp3` | | |
-| `redaction-reveal.mp3` | | |
-| `flag-correct.mp3` | | |
-| `flag-wrong.mp3` | | |
-| `tick.mp3` | | |
-| `case-solved.mp3` | | |
+| `folder-open.mp3` | Placeholder. Synthesized for this project by `scripts/make-placeholder-sfx.py` (sine tones and filtered noise, no samples). | CC0 |
+| `paper-shuffle.mp3` | Placeholder. Synthesized for this project by `scripts/make-placeholder-sfx.py` (sine tones and filtered noise, no samples). | CC0 |
+| `search-type.mp3` | Placeholder. Synthesized for this project by `scripts/make-placeholder-sfx.py` (sine tones and filtered noise, no samples). | CC0 |
+| `redaction-reveal.mp3` | Placeholder. Synthesized for this project by `scripts/make-placeholder-sfx.py` (sine tones and filtered noise, no samples). | CC0 |
+| `flag-correct.mp3` | Placeholder. Synthesized for this project by `scripts/make-placeholder-sfx.py` (sine tones and filtered noise, no samples). | CC0 |
+| `flag-wrong.mp3` | Placeholder. Synthesized for this project by `scripts/make-placeholder-sfx.py` (sine tones and filtered noise, no samples). | CC0 |
+| `tick.mp3` | Placeholder. Synthesized for this project by `scripts/make-placeholder-sfx.py` (sine tones and filtered noise, no samples). | CC0 |
+| `case-solved.mp3` | Placeholder. Synthesized for this project by `scripts/make-placeholder-sfx.py` (sine tones and filtered noise, no samples). | CC0 |

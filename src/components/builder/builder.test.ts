@@ -66,8 +66,15 @@ describe("real cases through the builder", () => {
   it("writes log rows on one line each and short lists inline", () => {
     const original = JSON.parse(content("cases/mint-ledger.json")) as Record<string, unknown>;
     const text = formatCaseJson(buildCase(caseToDraft(original, config, "seed").draft).json);
-    expect(text).toContain('\n      "unlockKeywords": ["MINT LEDGER", "LEDGER", "PB-07"],');
-    expect(text).toContain('\n        ["[[12:40 PM]]", "[[Mr. Crumble]]", "[[PB-06]]", "OUT. Rejected lot. Binned."],');
+    // Read the expected lines from the case file itself, so editing the story does not break this test.
+    const files = original.files as Array<{ type: string; locked?: boolean; unlockKeywords?: string[]; rows?: string[][] }>;
+    const inline = (list: string[]) => list.map((item) => JSON.stringify(item)).join(", ");
+    const sealed = files.find((file) => file.locked === true);
+    const log = files.find((file) => file.type === "log");
+    expect(sealed?.unlockKeywords?.length).toBeGreaterThan(0);
+    expect(log?.rows?.length).toBeGreaterThan(0);
+    expect(text).toContain(`\n      "unlockKeywords": [${inline(sealed?.unlockKeywords ?? [])}],`);
+    expect(text).toContain(`\n        [${inline(log?.rows?.[0] ?? [])}],`);
     expect(text).toContain('\n      "locked": false,\n      "unlockKeywords": [],');
     expect(text.startsWith('{\n  "id": "mint-ledger",')).toBe(true);
   });

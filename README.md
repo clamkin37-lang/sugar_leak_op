@@ -103,6 +103,6 @@ Photos go in `public/evidence/` and sounds in `public/sfx/`. Each folder has a R
 - Theming, photos and sounds: Nyla
 - Build: Chase, with Claude Code
 
-Sound credits (source and license for each file) are listed in `public/sfx/README.md`.
+Sound credits (source and license for each file) are listed in `public/sfx/README.md`. The sounds in the repo today are placeholders made by `scripts/make-placeholder-sfx.py` from sine tones and filtered noise, released as CC0.
 
 Sugarworks Industries and everyone in its files are fictional.
