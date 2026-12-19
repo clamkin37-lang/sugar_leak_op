@@ -10,15 +10,33 @@ Live site: https://sugar-leak-op.vercel.app
 
 ## How a case plays
 
-1. Read the briefing and start the clock.
-2. Open files. Tap names, times and codenames to collect them in your evidence tray.
-3. Search exact words you found to unlock sealed files.
-4. Tap a black bar and pick the token that belongs under it.
-5. Flag two statements that contradict each other.
-6. Once every required contradiction is flagged, file your accusation.
+1. Read the briefing and start the timed case.
+2. Open records. Tap an underlined name, time or codename to save it as a clue.
+3. Search a saved clue to unseal locked records. `PB07`, `PB-07` and `pb 07` all count as the same word.
+4. Reveal a black bar with a saved clue. Drag the clue onto the bar, or tap the bar and pick one.
+5. Compare two statements that disagree and confirm the contradiction.
+6. Once every required contradiction is found, file your report.
 7. Post your time under a nickname and copy your result to share.
 
-Penalties are added to your time: wrong redaction 0:15, wrong contradiction 0:30, wrong accusation 1:00, hint 1:00.
+Time costs come off the clock: wrong redaction 0:15, wrong pair 0:30, wrong accusation 1:00, each new hint 0:30. Rereading a hint is free.
+
+New players can start with Practice with Pip at `/practice`: a five step mystery with no timer and no penalties.
+
+## What is in the demo
+
+- Two daily cases: The Missing Mint Ledger (Quick to Melt, 5:00) and The Sugarworks Vault Cover-Up (Chewy, 10:00). Hard to Crack shows as coming soon.
+- Search, sealed records, redactions, comparisons, three hints with pictures, the final report
+- A countdown with time costs, and a melt state when it reaches zero
+- A daily leaderboard per tier with nicknames, and a copyable result
+- Practice with Pip
+- A notes board for pinning clues and drawing lines between them. It is a scratchpad and does not affect solving.
+- Sound effects with an on/off switch
+- A case builder at `/builder` that checks a case as you write it and downloads it as JSON
+- A projector page at `/demo` with a QR code and a live leaderboard
+
+## Not built yet
+
+These are in the team's plans and are not in the demo: Sugar ID accounts, a 10,000 point score with a score chart, untimed play, a highlighter and magnifier for selected text, a notebook with separate views, and share links for cases made in the builder. Both cases are drafts until Ron signs them off, and the hall camera photo for the first case has not been delivered.
 
 ## Stack
 
@@ -26,7 +44,8 @@ Penalties are added to your time: wrong redaction 0:15, wrong contradiction 0:30
 - Vercel for hosting. Every push to `main` deploys.
 - Supabase (Postgres) for the leaderboard only. Only the server talks to it, with the secret key. Row level security is on with no policies, so the public key cannot read or write anything.
 - zod to validate case files
-- vitest for tests
+- howler for sound, dnd-kit for drag and drop, React Flow for the notes board, qrcode for the demo page
+- vitest for tests, Playwright for browser playthroughs during the build
 
 The answers never reach the browser. Case files are loaded on the server only, locked files are sent only after they are unlocked, and every guess is checked by the server. Each run is a signed token (HMAC-SHA256), and the server works out the final time itself.
 
@@ -81,7 +100,7 @@ Cases are JSON files in `content/cases/`. `CONTENT_GUIDE.md` has the full format
 3. Add it to `content/schedule.json` under the date and tier it should run on. Dates with no entry rotate through the cases of each tier.
 4. Run `npm run check-cases` and fix what it reports.
 
-Tier names, time limits, penalties and rank badges live in `content/config.json`.
+Tier names, time limits, time costs and leaderboard titles live in `content/config.json`.
 
 Photos go in `public/evidence/` and sounds in `public/sfx/`. Each folder has a README with the rules and sizes. The list of photos, and what each one must show, is in `CONTENT_GUIDE.md` (section 7), because everything under `public/` can be opened by anyone on the site.
 
@@ -100,8 +119,10 @@ Photos go in `public/evidence/` and sounds in `public/sfx/`. Each folder has a R
 ## Credits
 
 - Story and cases: Ron
-- Theming, photos and sounds: Nyla
+- Theming, art and sounds: Nyla
 - Build: Chase, with Claude Code
+
+The logo, the factory panorama, the loading dock picture, Pip and the pixel icons were supplied by the team.
 
 Sound credits (source and license for each file) are listed in `public/sfx/README.md`. The sounds in the repo today are placeholders made by `scripts/make-placeholder-sfx.py` from sine tones and filtered noise, released as CC0.
 

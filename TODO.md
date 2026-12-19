@@ -1,6 +1,6 @@
 # TODO: Operation Sugar Leak
 
-Submission is at 4:00 PM ET on Saturday, December 19, 2026 (Chase moved it up from 5:00 at 12:40 PM). Time gates, shifted an hour: skip the rest of M4 at 2:30 PM, start M5 by 2:45 PM, feature freeze at 3:30 PM, last deploy by 3:40 PM.
+Submission is at 3:30 PM ET on Saturday, December 19, 2026. Chase moved it from 5:00 to 4:00 at 12:40 PM and then to 3:30 at 2:15 PM. The last deploy has to be live and checked by 3:15 PM.
 
 Order today (Chase's call): backend first, then git, Vercel and Supabase, then the frontend.
 
