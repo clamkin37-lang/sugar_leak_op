@@ -1,0 +1,4 @@
+/* A readable line length on a wide screen. */
+.intro {
+  max-width: 760px;
+}

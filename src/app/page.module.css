@@ -1,47 +1,141 @@
-/* The table and the text share one column, so the page keeps a readable width on wide screens. */
-.column {
+/* The lobby: the factory, the sign and the menu as one scene, then today's case folders. */
+
+/* The panorama runs to the edges of the sheet, over its padding. The sky color shows while it loads. */
+.scene {
+  margin: calc(-1 * var(--sheet-pad-top)) calc(-1 * var(--sheet-pad)) 0;
+  border-bottom: 2px solid var(--border-strong);
+  background: var(--osl-sky, #64d6ff);
+}
+
+/* 768 by 216 pixels, scaled as pixels and never stretched. */
+.panorama {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+/* The sign on the left, the menu on the right. */
+.lobby {
+  display: grid;
+  grid-template-columns: 420px minmax(0, 1fr);
+  gap: 16px 32px;
+  align-items: center;
+  margin: 24px 0 0;
+}
+
+.sign {
+  margin: 0;
+  line-height: 0;
+}
+
+/* The logo keeps its 3:2 shape. Its dark backing is part of the logo, framed like a factory sign. */
+.logo {
+  display: block;
+  width: 420px;
+  max-width: 100%;
+  height: auto;
+  border: 2px solid var(--osl-cocoa, #351f32);
+}
+
+.tagline {
+  margin: 0 0 12px;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+/* Today on the left, the next release on the right. */
+.status {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 24px;
+  margin: 0 0 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.status dt {
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.status dd {
+  margin: 0;
+  font-size: 15px;
+}
+
+.status .big {
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+/* The one lemon button on the page. */
+.play {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  margin: 0 0 12px;
+  padding: 10px 16px;
+  font-size: 24px;
+  line-height: 1.3;
+}
+
+.more {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* A jump to the folders stops a little above the heading. */
+.cases {
+  scroll-margin-top: 8px;
+}
+
+.folders {
+  max-width: 760px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A readable line length on a wide screen. */
+.about {
   max-width: 760px;
 }
 
-/* Room between the table and the line under it. */
-.wrap {
-  margin: 0 0 16px;
-}
-
-/* The action column stays on one line, so the case title is the cell that wraps. */
-.action {
-  white-space: nowrap;
-}
-
-/* The time limit written under the tier name. Only shown on a narrow phone, in place of its column. */
-.limit {
-  display: none;
-}
-
-@media (max-width: 480px) {
-  /* Four columns do not fit a narrow phone, and the briefing link must never be cut off. */
-  .cases .limitCol {
-    display: none;
+@media (max-width: 860px) {
+  /* One column: the sign, then the status and the menu under it. */
+  .lobby {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 16px;
   }
 
-  .cases .limit {
-    display: block;
-    color: var(--muted);
-    font-weight: 400;
+  .logo {
+    width: 260px;
+    margin: 0 auto;
+  }
+
+  .tagline {
+    font-size: 20px;
+    text-align: center;
   }
 }
 
 @media (max-width: 640px) {
-  /* Comfortable tap targets on phones: rows are 40px tall and the briefing link fills its row. */
-  .cases tbody th,
-  .cases tbody td {
-    padding-top: 11px;
-    padding-bottom: 11px;
+  .status .big {
+    font-size: 21px;
   }
 
-  .open {
-    display: inline-block;
-    margin: -11px 0;
-    padding: 11px 0;
+  .play {
+    font-size: 22px;
+  }
+
+  /* The other buttons wrap into two columns. */
+  .more {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
