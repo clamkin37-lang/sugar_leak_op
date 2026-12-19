@@ -22,7 +22,7 @@ The list of photos the cases need, and what each one has to show, is in `CONTENT
 
 Until a photo is here, the game shows a labeled placeholder.
 
-One picture is delivered and one is still wanted. The shot list in `CONTENT_GUIDE.md`, section 7, says which is which.
+One picture is delivered and one is a stand-in drawn in code. The shot list in `CONTENT_GUIDE.md`, section 7, says which is which.
 
 ## How the name maps to the case file
 

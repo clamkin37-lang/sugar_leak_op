@@ -122,7 +122,7 @@ Photos go in `public/evidence/` and sounds in `public/sfx/`. Each folder has a R
 - Theming, art and sounds: Nyla
 - Build: Chase, with Claude Code
 
-The logo, the factory panorama, the loading dock picture, Pip and the pixel icons were supplied by the team.
+The logo, the factory panorama, the loading dock picture, Pip and the pixel icons were supplied by the team. The hall camera picture for Case 1 was drawn in code by `scripts/make-hall-camera.py` during the build, as a stand-in until the team sends its own.
 
 Sound credits (source and license for each file) are listed in `public/sfx/README.md`. The sounds in the repo today are placeholders made by `scripts/make-placeholder-sfx.py` from sine tones and filtered noise, released as CC0.
 

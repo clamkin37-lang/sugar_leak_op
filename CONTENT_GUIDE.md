@@ -305,7 +305,7 @@ Shot list. One row per CCTV file in `content/cases/*.json`. If a caption changes
 
 | Photo file | Case | Case file | Status | The photo must show |
 |---|---|---|---|---|
-| `cctv-hall-01.jpg` | The Missing Mint Ledger | `CCTV_HALL_01` | Still wanted. The game shows a labeled placeholder. | 2:18 PM. Chef Mint walks out of the breakroom into the hall, facing the camera, in a chef coat with a name on it. A frosting spatula with green flecks in the right hand. A folded sheet of paper in the coat pocket. No tray and no tin. |
+| `cctv-hall-01.jpg` | The Missing Mint Ledger | `CCTV_HALL_01` | A stand-in drawn in code is in. Send a real one to replace it. | 2:18 PM. Chef Mint walks out of the breakroom into the hall, facing the camera, in a chef coat with a name on it. A frosting spatula with green flecks in the right hand. A folded sheet of paper in the coat pocket. No tray and no tin. |
 | `cam-04-dock-1148.jpg` | The Sugarworks Vault Cover-Up | `CAM_04_DOCK_1148` | Delivered. 1440 by 960 (3:2). | 11:48 PM. One person in a long coat, face turned away from the camera, pushes a cart out of the loading dock. Two boxes under a tablecloth on the cart. A tin on its side on the lower shelf, lid off. A trail of green powder from the cart back to the dock door. |
 
 Writing on the cart, the boxes and the tin does not have to be readable. The caption says what it reads. In the delivered loading dock picture all three labels can be read once it is enlarged.

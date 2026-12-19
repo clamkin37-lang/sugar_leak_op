@@ -144,6 +144,6 @@ From the backend review:
 
 ## Placeholders still to fill
 
-- The hall camera still for Case 1 in `public/evidence/cctv-hall-01.jpg`. A labeled placeholder until then. The loading dock picture for Case 2 is delivered.
+- The hall camera still for Case 1 (`public/evidence/cctv-hall-01.jpg`) is a stand-in drawn in code by `scripts/make-hall-camera.py` (Chase asked for it at 2:50 PM). Nyla's own picture replaces it by file name. The loading dock picture for Case 2 is delivered.
 - Sounds in `public/sfx/`: placeholder tones made by `scripts/make-placeholder-sfx.py` are in. Nyla's replace them by file name.
 - All case text is draft (Ron).
