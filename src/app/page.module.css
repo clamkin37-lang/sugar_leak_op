@@ -13,6 +13,24 @@
   white-space: nowrap;
 }
 
+/* The time limit written under the tier name. Only shown on a narrow phone, in place of its column. */
+.limit {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  /* Four columns do not fit a narrow phone, and the briefing link must never be cut off. */
+  .cases .limitCol {
+    display: none;
+  }
+
+  .cases .limit {
+    display: block;
+    color: var(--muted);
+    font-weight: 400;
+  }
+}
+
 @media (max-width: 640px) {
   /* Comfortable tap targets on phones: rows are 40px tall and the briefing link fills its row. */
   .cases tbody th,

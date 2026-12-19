@@ -26,7 +26,7 @@ export default async function HomePage() {
               <tr>
                 <th scope="col">Tier</th>
                 <th scope="col">Case</th>
-                <th scope="col" className="num">
+                <th scope="col" className={`num ${styles.limitCol}`}>
                   Time limit
                 </th>
                 <th scope="col">
@@ -37,7 +37,11 @@ export default async function HomePage() {
             <tbody>
               {today.tiers.map((tier) => (
                 <tr key={tier.id}>
-                  <th scope="row">{tier.label}</th>
+                  <th scope="row">
+                    {tier.label}
+                    {/* On a narrow phone the limit sits under the tier name and its own column is left out. */}
+                    <span className={styles.limit}>{clock(tier.limitSec)} limit</span>
+                  </th>
                   <td>
                     {tier.case ? (
                       <>
@@ -48,7 +52,7 @@ export default async function HomePage() {
                       <span className="muted">No case yet</span>
                     )}
                   </td>
-                  <td className="num">{clock(tier.limitSec)}</td>
+                  <td className={`num ${styles.limitCol}`}>{clock(tier.limitSec)}</td>
                   <td className={styles.action}>
                     {tier.case ? (
                       <Link href={`/play/${tier.id}`} className={styles.open}>

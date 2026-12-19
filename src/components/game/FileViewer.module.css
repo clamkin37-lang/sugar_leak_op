@@ -16,12 +16,6 @@
   border-bottom: 1px solid var(--border);
 }
 
-.kind {
-  margin: 0 0 2px;
-  color: var(--muted);
-  font-size: 14px;
-}
-
 .viewer .title {
   margin: 0 0 6px;
   overflow-wrap: break-word;

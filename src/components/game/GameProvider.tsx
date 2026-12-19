@@ -445,6 +445,7 @@ export function GameProvider({ tierId, children }: { tierId: string; children: R
     const picks = stateRef.current.picks;
     if (picks.length !== 2) return;
     await run(async ({ caseId, token }) => {
+      const foundBefore = stateRef.current.run?.progress.contradictions.found ?? 0;
       const result = await api.contradiction(caseId, token, picks[0].id, picks[1].id);
       const { run: view } = absorb(result);
       if (result.result === "wrong") {
@@ -459,7 +460,10 @@ export function GameProvider({ tierId, children }: { tierId: string; children: R
         return { run: view, picks: [], notice: notify("info", "You already flagged that pair.") };
       }
       sfx.play("flag-correct");
-      const optional = result.required === false;
+      // The API says whether the pair was required. If a server leaves that out, a right pair
+      // that does not move the count of required contradictions is one the case does not turn on.
+      const optional =
+        result.required === undefined ? view.progress.contradictions.found === foundBefore : result.required === false;
       const text = optional
         ? "Good catch. That is a real contradiction, but the case does not turn on it."
         : view.canAccuse

@@ -26,11 +26,13 @@ export function FileViewer({ file }: { file: PublicFile }) {
   return (
     <article className={styles.viewer} aria-labelledby={titleId}>
       <header className={styles.header}>
-        <p className={styles.kind}>{FILE_TYPE_SINGULAR[file.type]}</p>
         <h2 id={titleId} className={styles.title}>
           {file.title}
         </h2>
         <dl className={styles.meta}>
+          <div>
+            <dt>Type:</dt> <dd>{FILE_TYPE_SINGULAR[file.type]}</dd>
+          </div>
           <div>
             <dt>Time:</dt> <dd>{file.timestamp}</dd>
           </div>

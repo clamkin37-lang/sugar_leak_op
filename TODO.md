@@ -104,6 +104,8 @@ From the backend review:
 - Extra unlock words: `supply`, `lab supply` and `TIN 2` open the supply log, `badge` opens the badge log, `PB07` opens the mint ledger.
 - The playthrough test reads its case list from `content/cases/index.ts`, so a new case is tested as soon as it is listed there.
 
+- Decided by Chase at 1:20 PM: the middle tier keeps the name "Chewy", Case 2 keeps the 10:00 limit, and the README credit line "Build: Chase, with Claude Code" stays.
+
 ## Open questions
 
 - Ron, Case 1: the brief has Chef Mint giving his alibi at 1:05 PM, but "stayed in the lobby until 3:00 PM" cannot be said at 1:05. The draft keeps a 1:05 PM message and puts the alibi in a 3:05 PM message. Chef Mint is the culprit (the manual's version blames Penny). He ate the tray, signed the ledger out of habit, then tore out the page.
@@ -111,15 +113,12 @@ From the backend review:
 - Ron, Case 2: three contradictions are required now (alibi vs badge swipe, supply denial vs tin 2, formula "in its case" vs the 6:00 PM audit), so the motive has to be proven. Drop the third to optional if it plays too long.
 
 - Ron: Case 1 and Case 2 are drafts built from the brief's outlines with the manual's cast. Culprits are placeholders until Ron confirms.
-- Chase: middle tier name is still "Chewy". Keep it?
-- Chase: does Case 2 need its own time limit, or is 10:00 fine?
 - Chase: reference sites for the UI (design rules step 1). The three I picked (CourtListener, DocumentCloud, Lichess) block automated browsers, so no reference screenshots exist. Sizing was taken from the published stylesheets of Bootstrap 3, GOV.UK and Wikipedia's Codex tokens instead. Send a URL or screenshots to compare against.
 - Design conflict to settle before M4: the design rules ban themes, monospace and retro effects, but the brief's M4 asks for CCTV grain, scanlines and a mono timestamp. Proposal: keep the site plain and confine the CCTV treatment to the photo frame itself.
 
 ## Demo day
 
 - The nickname filter is light. If a rude name reaches the board, delete its row in Supabase (Table Editor, `scores`). Someone should have that tab open during the pitch.
-- The live site keeps serving the old `public/evidence/README.md` (it names the 2:18 PM clue) until the next deploy.
 
 ## Housekeeping before the day ends
 
@@ -129,5 +128,5 @@ From the backend review:
 ## Placeholders still to fill
 
 - CCTV stills in `public/evidence/` (Nyla). Labeled placeholders until then.
-- Sounds in `public/sfx/` (Nyla).
+- Sounds in `public/sfx/`: placeholder tones made by `scripts/make-placeholder-sfx.py` are in. Nyla's replace them by file name.
 - All case text is draft (Ron).

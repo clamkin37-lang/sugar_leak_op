@@ -11,7 +11,9 @@ export default function NotFound() {
       <h1>Page not found</h1>
       <p>That file is not in the archive.</p>
       <p>
-        <Link href="/">Back to today&apos;s cases</Link>
+        <Link href="/" className="btn">
+          Back to today&apos;s cases
+        </Link>
       </p>
     </main>
   );

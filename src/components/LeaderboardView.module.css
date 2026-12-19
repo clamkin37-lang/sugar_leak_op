@@ -50,6 +50,36 @@
     padding-left: 6px;
   }
 
+  /*
+   * The penalties column is left out on a phone. The time already includes them,
+   * and the room it frees keeps each badge name on one line.
+   */
+  .board table .penalties,
+  .board table td:nth-child(4) {
+    display: none;
+  }
+
+  /* Four columns fit the narrowest phones without scrolling sideways. */
+  .board table {
+    min-width: 280px;
+  }
+
+  .board table .rank {
+    width: 13%;
+  }
+
+  .board table .name {
+    width: 35%;
+  }
+
+  .board table .time {
+    width: 16%;
+  }
+
+  .board table .badge {
+    width: 36%;
+  }
+
   /* 40px tall for thumbs, without pushing the lines of text apart. */
   .play {
     display: inline-block;
