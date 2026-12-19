@@ -34,45 +34,61 @@ Order today (Chase's call): backend first, then git, Vercel and Supabase, then t
 - [x] Case 1 played end to end on https://sugar-leak-op.vercel.app
 
 ### Frontend foundation
-- [x] Shared styles (globals.css), site header and footer, Source Sans 3
+- [x] Shared styles (globals.css), site header and footer
 - [x] Browser API client, local storage helpers, game state provider with live countdown
-- [ ] Screens being built in a separate working copy (branch `ui-build`), then merged here
+- [x] Screens built in separate working copies and merged
 
 ### M1: Archive core UI
-- [ ] Briefing screen
-- [ ] Archive: file browser, viewer per file type, search, evidence tray
-- [ ] Redaction filling by tap
-- [ ] Contradiction mode (side by side on desktop, stacked on mobile)
-- [ ] Progress tracker, accusation form, solved screen
-- [ ] Case 1 solvable on the live URL at desktop and 390px
+- [x] Briefing screen
+- [x] Archive: file browser, viewer per file type, search, evidence tray
+- [x] Redaction filling by tap
+- [x] Comparison mode (side by side on desktop, stacked on mobile)
+- [x] Progress tracker, accusation form, solved screen
+- [x] Case 1 solvable on the live URL at desktop and 390px
 
 ### M2: Timer, tiers, daily cases, scoring UI
-- [ ] Home screen with date and three tier cards
-- [ ] Countdown, last 60 seconds warning, melt state
-- [ ] Copy result
+- [x] Home screen with today's cases
+- [x] Countdown, last 60 seconds warning, melt state
+- [x] Copy result
 
 ### M3: Leaderboard UI
-- [ ] Leaderboard page with tier tabs, top 20, own rank
-- [ ] Nickname form, device id in localStorage
-- [ ] Two devices see each other on the live board
+- [x] Leaderboard page with tier tabs, top 20, own rank
+- [x] Nickname form, device id in localStorage
+- [ ] Two devices see each other on the live board (the team has not posted a time yet)
 
-### M4: Feel (in order, stop at 3:30 PM)
-- [ ] Sound (howler), `public/sfx/README.md`
-- [ ] CCTV look and lightbox
-- [ ] Glitch tags and watermark stamps
-- [ ] Drag and drop redactions (dnd-kit)
-- [ ] Hints UI
-- [ ] Case 2 polish
+### M4: Feel
+- [x] Sound (howler) with an on/off switch, `public/sfx/README.md`, placeholder tones
+- [x] CCTV frame and tap to zoom
+- [x] Glitch tags and watermark stamps
+- [x] Drag and drop redactions (dnd-kit), tap still works
+- [x] Hints UI
+- [x] Case 2 draft
 
-### M5: Demo hardening (start by 3:45 PM)
-- [ ] `/demo` page with QR and live leaderboard
-- [ ] Mobile pass, loading and error states, 404, title, favicon, social image
-- [ ] `README.md`
-- [ ] Final playthrough on production in a fresh browser
+### M5: Demo hardening
+- [x] `/demo` page with QR and live leaderboard
+- [x] Phone pass, loading and error states, 404, title, favicon, social image
+- [x] `README.md`
+- [ ] Final playthrough on production in a fresh browser after the redesign deploy
 
 ### M6: Stretch
-- [ ] Evidence pinboard
-- [ ] Case builder
+- [x] Evidence pinboard (the notes board)
+- [x] Case builder at `/builder` with live checks, play test and Download JSON
+- [ ] Saving builder cases to Supabase with a share link. Cut at 2:05 PM for the redesign. The backend is built but parked, not merged.
+
+### Redesign from the team's brief (received 2:00 PM)
+The team sent a 36 page redesign brief with approved art. For looks it replaces the "plain white site" design rules in `CLAUDE.md`.
+- [ ] Candy palette, pixel titles, rounded body font
+- [ ] Lobby: factory panorama, logo, Play, case folders with Available, In progress or Solved
+- [ ] Practice with Pip at `/practice`
+- [ ] "Compare evidence" wording and controls
+- [ ] Briefing: no draft notice, rules in a dropdown
+- [ ] Evidence archive naming
+- [ ] Hints cost 0:30 and each has a picture
+- [ ] Loading dock illustration in the vault case, uncropped
+- [ ] Search accepts PB07, PB-07 and pb 07
+- [ ] Detective titles on the leaderboard, logo as link preview, About page
+
+Not built, listed as future work: Sugar ID accounts, the 10,000 point score and its chart, untimed mode, the highlight and magnify toolbar, the five view notebook, per attempt receipts on the server, builder share links.
 
 ## Decisions made (say so if you want any changed)
 
@@ -127,6 +143,6 @@ From the backend review:
 
 ## Placeholders still to fill
 
-- CCTV stills in `public/evidence/` (Nyla). Labeled placeholders until then.
+- The hall camera still for Case 1 in `public/evidence/cctv-hall-01.jpg`. A labeled placeholder until then. The loading dock picture for Case 2 is delivered.
 - Sounds in `public/sfx/`: placeholder tones made by `scripts/make-placeholder-sfx.py` are in. Nyla's replace them by file name.
 - All case text is draft (Ron).
