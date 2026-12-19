@@ -10,17 +10,18 @@ import styles from "./Briefing.module.css";
 /**
  * What each slip costs, in seconds. These mirror "penalties" in content/config.json.
  * The API does not send that part of the config to the browser, so they are repeated here.
+ * A hint costs 0:30 from today (it was 1:00).
  */
-const PENALTIES = [
+const COSTS = [
   { what: "Wrong redaction", seconds: 15 },
-  { what: "Wrong contradiction", seconds: 30 },
+  { what: "Wrong pair in a comparison", seconds: 30 },
   { what: "Wrong accusation", seconds: 60 },
-  { what: "Hint", seconds: 60 },
+  { what: "Each new hint", seconds: 30 },
 ];
 
-/** The screen before the clock starts: the case, the rules and one button. */
+/** The screen before the clock starts: the case, one button, then the rules for whoever wants them. */
 export function Briefing() {
-  const { briefing, tier, dayNumber, busy, start } = useGame();
+  const { briefing, tier, busy, start } = useGame();
   const startNoteId = useId();
   if (!briefing || !tier) return null;
 
@@ -28,6 +29,7 @@ export function Briefing() {
     .split(/\n+/)
     .map((paragraph) => paragraph.trim())
     .filter((paragraph) => paragraph !== "");
+  const records = briefing.fileCount === 1 ? "1 record" : `${briefing.fileCount} records`;
 
   return (
     <>
@@ -42,30 +44,12 @@ export function Briefing() {
         </ol>
       </nav>
 
-      <h1>{briefing.title}</h1>
-
-      <dl className="facts">
-        <dt>Tier</dt>
-        <dd>{tier.label}</dd>
-        <dt>Time limit</dt>
-        <dd>{clock(briefing.limitSec)}</dd>
-        <dt>Files</dt>
-        <dd>{briefing.fileCount}</dd>
-        {dayNumber !== null ? (
-          <>
-            <dt>Day number</dt>
-            <dd>{dayNumber}</dd>
-          </>
-        ) : null}
-      </dl>
+      <h1 className={styles.title}>{briefing.title}</h1>
+      <p className={styles.facts}>
+        {tier.label}. {clock(briefing.limitSec)} on the clock. {records} to start.
+      </p>
 
       <div className={styles.text}>
-        {briefing.draft ? (
-          <div className="notice">
-            <p>Draft case. The story text may still change.</p>
-          </div>
-        ) : null}
-
         {paragraphs.map((paragraph, index) => (
           <p key={index}>{paragraph}</p>
         ))}
@@ -73,57 +57,60 @@ export function Briefing() {
 
       <NoticeBar />
 
-      {/* The button comes before the rules, so it is on screen without scrolling. */}
+      {/* The button comes right after the story, so it is on a phone screen without scrolling. */}
       <div className={`btn-row ${styles.actions}`}>
         <button
           type="button"
-          className="btn btn-primary"
+          className={`btn btn-primary ${styles.start}`}
           disabled={busy}
           aria-describedby={startNoteId}
           onClick={() => void start()}
         >
-          Start the clock
+          Start timed case
         </button>
-        <Link href="/" className={styles.back}>
-          Back to today&apos;s cases
-        </Link>
       </div>
       <p id={startNoteId} className={`hint-text ${styles.startNote}`}>
-        The clock starts when you press the button. At zero the case melts and the run is unranked.
+        The clock starts when you press it. One run per case per day on this device.
+      </p>
+      <p className={styles.practiceRow}>
+        <Link href="/practice" prefetch={false} className={styles.practice}>
+          Practice with Pip first
+        </Link>
       </p>
 
       <div className={styles.text}>
         <h2>How it works</h2>
-        <ol>
-          <li>Read the files. Tap names, times and codenames to collect them.</li>
-          <li>Search exact words to unlock sealed files.</li>
-          <li>Tap a black bar and pick the token that belongs under it.</li>
-          <li>Flag two statements that cannot both be true.</li>
-          <li>When every required contradiction is flagged, file your accusation.</li>
+        <ol className={styles.steps}>
+          <li>Open a record.</li>
+          <li>Save a clue by tapping an underlined word.</li>
+          <li>Search a saved clue to unseal locked records.</li>
+          <li>Reveal a black bar with a saved clue (drag it or tap the bar).</li>
+          <li>Compare two statements that disagree.</li>
+          <li>File the report.</li>
         </ol>
 
-        <p>Wrong guesses and hints take time off the clock.</p>
-        <div className={`table-wrap ${styles.penalties}`}>
-          <table className="table">
-            <caption className="visually-hidden">Time penalties</caption>
-            <thead>
-              <tr>
-                <th scope="col">Action</th>
-                <th scope="col" className="num">
-                  Penalty
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {PENALTIES.map((penalty) => (
-                <tr key={penalty.what}>
-                  <td>{penalty.what}</td>
-                  <td className="num">{clock(penalty.seconds)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <details className={styles.rules}>
+          <summary className={styles.rulesSummary}>Rules and time costs</summary>
+          <ul className={styles.costs}>
+            {COSTS.map((cost) => (
+              <li key={cost.what}>
+                {cost.what}: {clock(cost.seconds)}
+              </li>
+            ))}
+            <li>Rereading a hint: free</li>
+            <li>Changing a pick or leaving a comparison: free</li>
+          </ul>
+          <p>
+            Every cost comes off the clock and is added to your final time. At zero the case melts and the run is
+            unranked. You can keep reading or see the solution.
+          </p>
+        </details>
+
+        <p>
+          <Link href="/" className={styles.back}>
+            Back to today&apos;s cases
+          </Link>
+        </p>
       </div>
     </>
   );

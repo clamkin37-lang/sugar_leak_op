@@ -3,8 +3,29 @@
   max-width: 760px;
 }
 
+/* The first thing on the page: the way to try it all without a clock. */
+.text .first {
+  font-weight: 700;
+}
+
+.moves li + li {
+  margin-top: 6px;
+}
+
 /* A two-column table has no reason to span the page. */
 .text .narrow {
   max-width: 320px;
   margin: 0 0 16px;
+}
+
+.text .costs {
+  max-width: 480px;
+  margin: 0 0 16px;
+}
+
+/* A link inside a sentence gets a thumb-sized target without moving the line it sits on. */
+.text a {
+  display: inline-block;
+  margin: -11px 0;
+  padding: 11px 0;
 }

@@ -114,7 +114,7 @@
 }
 
 @media (max-width: 899.98px) {
-  /* The file list and the open file take turns in the same spot. Flag mode picks files from two menus instead. */
+  /* The list and the open record take turns in the same spot. Comparison picks records from two menus instead. */
   .viewFile .files,
   .viewFlag .files,
   .viewList .reading {
@@ -157,7 +157,25 @@
   color: var(--muted);
 }
 
-/* Flag mode: two files, one under the other until there is room to set them side by side. */
+/* Comparison: two records, one under the other until there is room to set them side by side. */
+
+/* The one line that says what the outline in the records below means, with a small sample of it. */
+.cue {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 12px;
+  font-weight: 700;
+}
+
+.cueSample {
+  flex: none;
+  width: 28px;
+  height: 16px;
+  border: 2px solid var(--osl-cocoa, #351f32);
+  border-radius: var(--radius, 2px);
+  background: var(--white);
+}
 
 .panes {
   display: grid;
@@ -203,6 +221,45 @@
 
 .notes h2 {
   margin-top: 0;
+}
+
+/*
+ * Phones only: one row of jump buttons that follows the bottom of the window. It is sticky,
+ * not fixed, and it is the last thing in the play screen. So it has its own place at the end
+ * of the page, and it never sits on top of the site footer or the last control.
+ */
+.dock {
+  display: none;
+}
+
+@media (max-width: 899.98px) {
+  .dock {
+    position: sticky;
+    bottom: 0;
+    z-index: 4;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 24px;
+    padding: 8px 0 calc(8px + env(safe-area-inset-bottom, 0px));
+    border-top: 2px solid var(--border-strong);
+    background: var(--white);
+  }
+
+  .dock .jump {
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 2px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* Anything scrolled into view, or given focus, also stops clear of the row at the bottom. */
+  .archive .strip ~ *,
+  .archive .strip ~ * * {
+    scroll-margin-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 /* Two columns: search, files and the tray on the left, the reading area on the right. */

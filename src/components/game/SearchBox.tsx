@@ -70,7 +70,7 @@ export function SearchBox() {
           </button>
         </div>
         <p id={hintId} className="hint-text">
-          Type a name, codename or room from the files. Exact words unlock sealed files.
+          Type a clue you saved: a name, a codename, a room. An exact match unseals a locked record.
         </p>
       </form>
 

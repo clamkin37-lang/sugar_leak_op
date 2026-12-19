@@ -1,18 +1,18 @@
 "use client";
 
 import { useId } from "react";
-import { groupFiles } from "@/lib/client/files";
+import { FILE_TYPE_SINGULAR, groupFiles } from "@/lib/client/files";
 import { useGame } from "./GameProvider";
 import styles from "./FileList.module.css";
 
-/** The line under the list that says how many files are still sealed. */
+/** The line under the list that says how many records are still sealed, and how to open them. */
 function sealedLine(lockedCount: number): string {
-  if (lockedCount <= 0) return "No sealed files remain.";
-  if (lockedCount === 1) return "1 sealed file remains. Search to unlock it.";
-  return `${lockedCount} sealed files remain. Search to unlock them.`;
+  if (lockedCount <= 0) return "No sealed records left.";
+  if (lockedCount === 1) return "1 sealed record. Search a saved clue to unseal it.";
+  return `${lockedCount} sealed records. Search a saved clue to unseal them.`;
 }
 
-/** The file browser: every open file, grouped by type. */
+/** The evidence archive: every open record, grouped by type. Internal file codes stay out of it. */
 export function FileList() {
   const { game, openFileId, newFileIds, openFile } = useGame();
   const headingId = useId();
@@ -22,7 +22,7 @@ export function FileList() {
     <nav aria-labelledby={headingId}>
       {/* Focusable from code, so the archive can send focus here when a phone goes back to the list. */}
       <h2 id={headingId} className={styles.heading} tabIndex={-1}>
-        Files
+        Evidence archive
       </h2>
 
       <div className={styles.groups}>
@@ -44,8 +44,17 @@ export function FileList() {
                       {newFileIds.includes(file.id) ? <strong className={styles.fresh}>New</strong> : null}
                     </span>{" "}
                     <span className={styles.meta}>
-                      <span>{file.timestamp}</span> <span>{file.id}</span>
+                      <span>{FILE_TYPE_SINGULAR[file.type]}</span> <span>{file.timestamp}</span>
                     </span>
+                    {file.id === openFileId ? (
+                      <span className={styles.openTag}>
+                        {" "}
+                        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+                          <path d="M2.5 8.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" strokeWidth="2.5" />
+                        </svg>
+                        Open
+                      </span>
+                    ) : null}
                   </button>
                 </li>
               ))}

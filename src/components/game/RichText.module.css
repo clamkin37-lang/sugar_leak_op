@@ -46,15 +46,17 @@
 }
 
 /*
- * Clue token: running text with a dotted underline. The underline is written
- * out property by property because older Safari drops the one-line form.
+ * Clue token: running text with a solid underline. It is the only underlined thing in a
+ * record, so an underlined word always means "tap to save this clue". The underline is
+ * written out property by property because older Safari drops the one-line form.
  */
 
 .tokenInk {
   border-radius: 2px;
+  font-weight: 700;
   text-decoration-line: underline;
-  text-decoration-style: dotted;
-  text-decoration-thickness: 1.5px;
+  text-decoration-style: solid;
+  text-decoration-thickness: 2px;
   text-underline-offset: 3px;
 }
 
@@ -101,7 +103,8 @@
   }
 
   .claimButton:hover {
-    background: var(--gray);
+    background: var(--osl-lemon, #ffcb47);
+    color: var(--osl-cocoa, #351f32);
   }
 }
 
@@ -147,31 +150,26 @@ button.bar[data-drop-ready="true"] {
   outline-offset: 2px;
 }
 
-/* A statement. Outside flag mode it only carries a thin gray underline. */
-
-.claim {
-  text-decoration-line: underline;
-  text-decoration-style: solid;
-  text-decoration-color: var(--border-strong);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-}
+/* The note after a statement that is already part of a found contradiction. */
 
 .flagged {
   color: var(--muted);
   font-size: 13px;
 }
 
-/* In flag mode the whole statement is one button. */
+/*
+ * In comparison the whole statement is one button with a cocoa outline. That outline is the
+ * one cue for "this sentence can be compared", and nothing else in a record carries it.
+ */
 
 .claimButton {
   display: inline-block;
   max-width: 100%;
-  min-height: 40px;
-  margin: 2px 0;
-  padding: 7px 10px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
+  min-height: 44px;
+  margin: 4px 0;
+  padding: 8px 10px;
+  border: 2px solid var(--osl-cocoa, #351f32);
+  border-radius: var(--radius, 2px);
   background: var(--white);
   color: inherit;
   font: inherit;
@@ -184,13 +182,39 @@ button.bar[data-drop-ready="true"] {
   touch-action: manipulation;
 }
 
-/* Picked: brand border, a thick left rule and a gray ground. The padding shrinks so the words stay put. */
+.claimButton:focus-visible {
+  outline: 3px solid var(--osl-raspberry, #ac1747);
+  outline-offset: 2px;
+}
+
+/* Inside the outline a clue is not a button of its own, so it loses its underline there. */
+
+.claimButton .tokenInk {
+  font-weight: inherit;
+  text-decoration-line: none;
+}
+
+/* Picked: a mint ground, with a check and the word so the mark does not rest on color. */
 
 .claimButton.claimPicked {
-  padding-left: 7px;
-  border-color: var(--brand);
-  border-left-width: 4px;
-  background: var(--gray);
+  background: var(--osl-mint, #79eac4);
+  color: var(--osl-cocoa, #351f32);
+}
+
+.pickedTag {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  margin-left: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.refused {
+  color: var(--osl-raspberry, #ac1747);
+  font-size: 14px;
+  font-weight: 700;
 }
 
 @media (forced-colors: active) {

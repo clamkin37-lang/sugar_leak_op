@@ -95,8 +95,8 @@ export function EvidenceTray() {
           <div ref={promptRef} className={`notice ${styles.prompt}`} tabIndex={-1}>
             <p>
               {empty
-                ? "Your tray is empty. Collect tokens from the files first."
-                : "Pick the token that belongs under the bar. A wrong pick costs 0:15."}
+                ? "Your tray is empty. Save a clue first: tap an underlined word in a record."
+                : "Pick the clue that belongs under the bar. A wrong pick costs 0:15."}
             </p>
           </div>
           {empty ? null : (
@@ -118,7 +118,7 @@ export function EvidenceTray() {
         </>
       ) : empty ? (
         <p className={styles.empty}>
-          Nothing collected yet. Tap a name, time or codename in a file to keep it here.
+          Nothing saved yet. Tap an underlined word in a record to save it here.
         </p>
       ) : (
         <ul className={styles.list}>
@@ -143,7 +143,7 @@ export function EvidenceTray() {
 
       {canDrag && !choosing && !empty ? (
         <p className={`hint-text ${styles.dragHint}`}>
-          Drag a token onto a black bar, or tap the bar and pick one. A wrong token costs 0:15.
+          Drag a clue onto a black bar, or tap the bar and pick one. A wrong clue costs 0:15.
         </p>
       ) : null}
 

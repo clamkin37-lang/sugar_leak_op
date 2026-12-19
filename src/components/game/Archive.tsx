@@ -63,7 +63,7 @@ function useMelted(): boolean {
   return run.melted || (meltsAt !== null && now >= meltsAt);
 }
 
-/** One side of the comparison shown while flagging: a file picker and the file it picks. */
+/** One side of the comparison: a record picker and the record it picks. */
 function FilePane({
   label,
   emptyText,
@@ -90,7 +90,7 @@ function FilePane({
           value={file ? file.id : ""}
           onChange={(event) => onChoose(event.target.value === "" ? null : event.target.value)}
         >
-          <option value="">Choose a file</option>
+          <option value="">Choose a record</option>
           {groupFiles(files).map((group) => (
             <optgroup key={group.type} label={group.label}>
               {group.files.map((entry) => (
@@ -131,6 +131,7 @@ export function Archive() {
     openFile,
     openCompareFile,
     chooseRedaction,
+    setFlagMode,
   } = useGame();
   const isDesktop = useIsDesktop();
   const melted = useMelted();
@@ -143,6 +144,9 @@ export function Archive() {
   const flagRef = useRef<HTMLDivElement>(null);
   const accusationRef = useRef<HTMLDivElement>(null);
   const trayRef = useRef<HTMLDetailsElement>(null);
+  const panesRef = useRef<HTMLDivElement>(null);
+  const hintsRef = useRef<HTMLDivElement>(null);
+  const notesRef = useRef<HTMLDivElement>(null);
 
   const files = game?.files ?? [];
   const firstFileId = groupFiles(files)[0]?.files[0]?.id ?? null;
@@ -211,7 +215,7 @@ export function Archive() {
     if (top < stripBottom || top > window.innerHeight / 2) spot.scrollIntoView({ block: "start" });
   }, [openFileId, isDesktop, flagMode]);
 
-  // Turning flag mode on, or holding a full pair, makes the flag panel the next thing to look at.
+  // Turning comparison on, or holding a full pair, makes the compare panel the next thing to look at.
   const lastFlagMode = useRef(flagMode);
   useEffect(() => {
     const wasOn = lastFlagMode.current;
@@ -238,25 +242,56 @@ export function Archive() {
     }
   }, [pendingRedaction, isDesktop]);
 
-  // The last required contradiction opens the accusation further down the page. Go to it.
+  // The last required contradiction opens the report further down the page. Go to it, but not
+  // while comparison is on: the compare panel says what was found first and offers "Open the report".
+  // Leaving comparison, by that button or any other way, is when the page moves.
   const lastCanAccuse = useRef(canAccuse);
+  const reportWaiting = useRef(false);
   useEffect(() => {
     const could = lastCanAccuse.current;
     lastCanAccuse.current = canAccuse;
+    if (canAccuse && !could) reportWaiting.current = true;
+    if (!canAccuse) reportWaiting.current = false;
     const section = accusationRef.current;
-    if (!canAccuse || could || !section) return;
+    if (!reportWaiting.current || flagMode || !section) return;
+    reportWaiting.current = false;
     if (!section.contains(document.activeElement)) section.focus({ preventScroll: true });
     section.scrollIntoView({ block: "start" });
-  }, [canAccuse]);
+  }, [canAccuse, flagMode]);
 
   if (!game || !run) return null;
 
   // On a phone the tray is folded away until asked for. A bar waiting for a token opens it.
   const choosing = pendingRedaction !== null;
   const trayShown = isDesktop || trayOpen || choosing;
-  const tokens = tray.length === 1 ? "1 token" : `${tray.length} tokens`;
+  const tokens = tray.length === 1 ? "1 clue" : `${tray.length} clues`;
   const view = flagMode ? styles.viewFlag : openedFile ? styles.viewFile : styles.viewList;
   const hasVerdict = !run.solved || solution !== null;
+
+  /**
+   * The row of jump buttons at the bottom of a phone screen. The notes, hints and report sit
+   * under a long record there, so each one is a tap away. Nothing here costs time.
+   */
+  function jump(to: "archive" | "notes" | "compare" | "hints" | "report") {
+    const show = (spot: HTMLElement | null) => spot?.scrollIntoView({ block: "start" });
+    if (to === "archive") {
+      // In comparison the two record menus stand in for the list. Otherwise go back to the list,
+      // and the effect above brings it into view and moves focus to its heading.
+      if (flagMode) show(panesRef.current);
+      else if (openFileId !== null) openFile(null);
+      else show(filesRef.current);
+    } else if (to === "compare") {
+      // Turning comparison on brings its panel into view by itself.
+      if (flagMode) show(flagRef.current);
+      else setFlagMode(true);
+    } else if (to === "notes") {
+      show(notesRef.current);
+    } else if (to === "hints") {
+      show(hintsRef.current);
+    } else {
+      show(accusationRef.current);
+    }
+  }
 
   return (
     <div className={styles.archive} ref={rootRef}>
@@ -329,17 +364,21 @@ export function Archive() {
                 <div ref={flagRef}>
                   <FlagPanel />
                 </div>
-                <div className={styles.panes}>
+                <p className={styles.cue}>
+                  <span className={styles.cueSample} aria-hidden="true" />
+                  Outlined sentences can be compared.
+                </p>
+                <div className={styles.panes} ref={panesRef}>
                   <FilePane
-                    label="First file"
-                    emptyText="Choose the first file to read."
+                    label="First record"
+                    emptyText="Choose the first record to read."
                     files={files}
                     fileId={openFileId}
                     onChoose={openFile}
                   />
                   <FilePane
-                    label="Second file"
-                    emptyText="Choose a second file to set beside the first. It can be the same file."
+                    label="Second record"
+                    emptyText="Choose a second record to set beside the first. It can be the same record."
                     files={files}
                     fileId={compareFileId}
                     onChoose={openCompareFile}
@@ -350,18 +389,18 @@ export function Archive() {
               <>
                 <p className={styles.back}>
                   <button type="button" className={`btn-link ${styles.backLink}`} onClick={() => openFile(null)}>
-                    Back to file list
+                    Back to the archive
                   </button>
                 </p>
                 <FileViewer key={openedFile.id} file={openedFile} />
                 <p className={`${styles.back} ${styles.backAfter}`}>
                   <button type="button" className={`btn-link ${styles.backLink}`} onClick={() => openFile(null)}>
-                    Back to file list
+                    Back to the archive
                   </button>
                 </p>
               </>
             ) : (
-              <p className={styles.empty}>Choose a file from the list.</p>
+              <p className={styles.empty}>Choose a record from the archive.</p>
             )}
           </section>
 
@@ -371,7 +410,9 @@ export function Archive() {
               <div className={styles.accusation} ref={accusationRef} tabIndex={-1}>
                 <Accusation />
               </div>
-              <Hints />
+              <div ref={hintsRef}>
+                <Hints />
+              </div>
               <SolutionView />
             </div>
           ) : null}
@@ -379,9 +420,30 @@ export function Archive() {
       </div>
 
       {/* The notes board comes last and keeps to itself. Nothing pinned there changes the case. */}
-      <div className={styles.notes}>
+      <div className={styles.notes} ref={notesRef}>
         <NotesBoard />
       </div>
+
+      {/* Phones only (the stylesheet hides it on two columns). It steps aside while the tray is docked for a black bar. */}
+      {run.solved || choosing ? null : (
+        <nav className={styles.dock} aria-label="Jump to">
+          <button type="button" className={`btn ${styles.jump}`} onClick={() => jump("archive")}>
+            Archive
+          </button>
+          <button type="button" className={`btn ${styles.jump}`} onClick={() => jump("notes")}>
+            Notes
+          </button>
+          <button type="button" className={`btn ${styles.jump}`} onClick={() => jump("compare")}>
+            Compare
+          </button>
+          <button type="button" className={`btn ${styles.jump}`} onClick={() => jump("hints")}>
+            Hints
+          </button>
+          <button type="button" className={`btn ${styles.jump}`} onClick={() => jump("report")}>
+            Report
+          </button>
+        </nav>
+      )}
     </div>
   );
 }
