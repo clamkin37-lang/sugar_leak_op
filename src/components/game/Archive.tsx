@@ -183,13 +183,23 @@ export function Archive() {
     if (isDesktop && openFileId === null && firstFileId !== null) openFile(firstFileId);
   }, [isDesktop, openFileId, firstFileId, openFile]);
 
-  // On a phone the list and the open file take turns in one spot. When they swap, bring that
-  // spot into view and send focus there, because the control that was pressed is gone.
+  // A newly opened file has to end up on screen. On a phone the list and the open file take
+  // turns in one spot. When they swap, bring that spot into view and send focus there,
+  // because the control that was pressed is gone.
   const lastOpenFileId = useRef(openFileId);
   useEffect(() => {
     if (lastOpenFileId.current === openFileId) return;
     lastOpenFileId.current = openFileId;
-    if (isDesktop || flagMode) return;
+    if (isDesktop) {
+      // The file list can be longer than the window. A file opened from far down the list
+      // starts above what is on screen, so bring the top of the reading area back into view.
+      const reading = readingRef.current;
+      if (openFileId === null || !reading) return;
+      const clear = stripRef.current?.getBoundingClientRect().bottom ?? 0;
+      if (reading.getBoundingClientRect().top < clear) reading.scrollIntoView({ block: "start" });
+      return;
+    }
+    if (flagMode) return;
     const spot = openFileId !== null ? readingRef.current : filesRef.current;
     if (!spot) return;
     const focusTarget = openFileId !== null ? spot : spot.querySelector<HTMLElement>("h2");
