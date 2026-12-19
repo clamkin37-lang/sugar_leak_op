@@ -1,0 +1,186 @@
+/*
+ * Inline evidence markup. Everything here flows with the sentence it sits in.
+ *
+ * Tokens and redaction bars are real buttons. The part you see is an inner
+ * span. The button around it carries unseen padding, cancelled by a negative
+ * margin, so a thumb gets a 40px target and the line height stays the same.
+ * Nothing here is positioned, so nothing can paint over a pinned bar.
+ */
+
+.rich {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+/*
+ * A token or bar with the punctuation that touches it. A browser may wrap a
+ * line on either side of an inline box, which would strand the full stop after
+ * a name at the start of the next line. This keeps the pair together.
+ */
+
+.tied {
+  white-space: nowrap;
+}
+
+.token,
+.bar {
+  display: inline-block;
+  max-width: 100%;
+  /* One line of text is 1.5em tall. The padding makes that up to 40px and the margin takes it back. */
+  margin: -3px 0 min(0px, 1.5em - 37px);
+  padding: 3px 0 max(0px, 37px - 1.5em);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  /* Set here, not inherited, so a long token can still wrap inside a tied pair. */
+  white-space: pre-wrap;
+  vertical-align: baseline;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/*
+ * Clue token: running text with a dotted underline. The underline is written
+ * out property by property because older Safari drops the one-line form.
+ */
+
+.tokenInk {
+  border-radius: 2px;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+/* A short token, like "4:30 PM", stays in one piece even in a narrow table cell. */
+
+.whole {
+  white-space: nowrap;
+}
+
+/* Already in the evidence tray: a quiet gray ground and a paler underline. */
+
+.collected .tokenInk {
+  background: var(--gray);
+  text-decoration-color: var(--border-strong);
+}
+
+/* Redaction bar. The filler character inside gives it the height of a line of text. */
+
+.barInk {
+  display: inline-block;
+  min-width: 7em;
+  border-radius: 2px;
+  background: var(--text);
+  line-height: 1.25;
+  vertical-align: baseline;
+}
+
+.revealed {
+  padding: 0 2px;
+  border-radius: 2px;
+  background: var(--mark);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+@media (hover: hover) {
+  .token:hover .tokenInk {
+    background: var(--gray);
+  }
+
+  .bar:hover .barInk {
+    outline: 2px solid var(--border-strong);
+    outline-offset: 2px;
+  }
+
+  .claimButton:hover {
+    background: var(--gray);
+  }
+}
+
+/* The bar the player is choosing a token for. */
+
+.bar.barPending .barInk {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* The focus ring goes on the visible part, not on the taller tap target around it. */
+
+.token:focus-visible,
+.bar:focus-visible {
+  outline: none;
+}
+
+.token:focus-visible .tokenInk,
+.bar:focus-visible .barInk {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* Audio glitch tag, like [STATIC]. */
+
+.glitch {
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* A statement. Outside flag mode it only carries a thin gray underline. */
+
+.claim {
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-color: var(--border-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.flagged {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* In flag mode the whole statement is one button. */
+
+.claimButton {
+  display: inline-block;
+  max-width: 100%;
+  min-height: 40px;
+  margin: 2px 0;
+  padding: 7px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: pre-wrap;
+  vertical-align: baseline;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: manipulation;
+}
+
+/* Picked: brand border, a thick left rule and a gray ground. The padding shrinks so the words stay put. */
+
+.claimButton.claimPicked {
+  padding-left: 7px;
+  border-color: var(--brand);
+  border-left-width: 4px;
+  background: var(--gray);
+}
+
+@media (forced-colors: active) {
+  .barInk {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}

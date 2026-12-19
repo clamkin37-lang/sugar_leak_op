@@ -1,0 +1,16 @@
+/* Hints. Headings, buttons and the button row come from globals.css. */
+
+/* Running text keeps a readable line length on wide screens. */
+.hints {
+  max-width: 760px;
+  overflow-wrap: anywhere;
+}
+
+.list li + li {
+  margin-top: 4px;
+}
+
+/* The question sits in the button row, in front of its two answers. */
+.prompt {
+  margin: 0;
+}

@@ -1,0 +1,4 @@
+/* One line of body text is held open before the countdown arrives, so the page does not shift. */
+.line {
+  min-height: 1.5em;
+}

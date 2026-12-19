@@ -1,0 +1,35 @@
+/* The accusation form. Field, radio row and button styles come from globals.css. */
+
+/* A word with no spaces in a question or an answer breaks instead of pushing the page sideways. */
+.form {
+  overflow-wrap: anywhere;
+}
+
+/* A fieldset is never narrower than its longest word unless it is told it may be. */
+.form fieldset {
+  min-width: 0;
+}
+
+/* Each choice is as wide as its text, so only the radio and its words are the click target. */
+.form .option {
+  width: fit-content;
+  max-width: 100%;
+  cursor: pointer;
+}
+
+.form .option input {
+  flex: none;
+}
+
+.form .option span {
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  /* 40px rows for thumbs. */
+  .form .option {
+    min-height: 40px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+}

@@ -1,0 +1,81 @@
+/* Layout for the flag panel. Border, header strip and padding come from .panel in globals.css. */
+
+.flag {
+  margin: 0 0 16px;
+}
+
+/* A real heading that takes the look of the panel header strip. */
+.heading {
+  margin: 0;
+  font: inherit;
+}
+
+.body > :last-child {
+  margin-bottom: 0;
+}
+
+.slots {
+  margin: 0 0 12px;
+}
+
+.slot {
+  padding: 2px 0;
+}
+
+/* Remove follows the statement. A short statement keeps it close, a long one pushes it to the right edge. */
+.picked {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.statement {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.source {
+  font-weight: 600;
+}
+
+.picked .remove {
+  flex: none;
+}
+
+.confirmed {
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+/* One line that opens the list. Tall enough to tap. */
+.summary {
+  padding: 9px 0;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pairs {
+  margin: 0 0 4px;
+}
+
+.pairs li + li {
+  margin-top: 6px;
+}
+
+.line {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  /* Rows are at least 40px tall, so the taller Remove button never reaches into the next row. */
+  .slot {
+    padding: 8px 0;
+  }
+
+  .picked .remove {
+    min-height: 40px;
+    margin: -8px 0;
+  }
+}

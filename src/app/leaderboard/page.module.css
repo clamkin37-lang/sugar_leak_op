@@ -1,0 +1,4 @@
+/* Five short columns read better close together than stretched across a wide screen. */
+.column {
+  max-width: 760px;
+}

@@ -611,6 +611,9 @@ export type ClockView = {
   running: boolean;
 };
 
+/** The run and second the tick sound last played for, shared by every caller of useClock. */
+let lastTickPlayed = "";
+
 /** A live countdown computed from server time. Re-renders about four times a second while running. */
 export function useClock(): ClockView {
   const { run, clockOffsetMs, phase } = useGame();
@@ -628,13 +631,15 @@ export function useClock(): ClockView {
     ? run.limitSec * 1000 - (now + clockOffsetMs - run.startedAt) - run.penaltySec * 1000
     : 0;
   const liveRemaining = Math.max(0, Math.ceil(remainingMs / 1000));
-  const lastTick = useRef<number | null>(null);
+  const startedAt = run ? run.startedAt : 0;
   useEffect(() => {
     if (!live || liveRemaining > 30 || liveRemaining <= 0) return;
-    if (lastTick.current === liveRemaining) return;
-    lastTick.current = liveRemaining;
+    // Several components may read the clock at once. The shared mark keeps it to one tick a second.
+    const tick = `${startedAt}:${liveRemaining}`;
+    if (lastTickPlayed === tick) return;
+    lastTickPlayed = tick;
     sfx.play("tick");
-  }, [live, liveRemaining]);
+  }, [live, liveRemaining, startedAt]);
 
   if (!run) return { remainingSec: 0, melted: false, warning: false, final: false, running: false };
   if (run.solved) {

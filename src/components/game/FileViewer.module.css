@@ -1,0 +1,224 @@
+/*
+ * One evidence file: a header block, then the body for its type.
+ * Shared pieces (.facts, .table, .table-wrap) come from globals.css.
+ */
+
+.viewer {
+  /* Lets the viewer shrink inside a grid or flex column instead of pushing it wider. */
+  min-width: 0;
+}
+
+/* Header block */
+
+.header {
+  margin: 0 0 16px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.kind {
+  margin: 0 0 2px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.viewer .title {
+  margin: 0 0 6px;
+  overflow-wrap: break-word;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.meta dt,
+.meta dd {
+  display: inline;
+  margin: 0;
+}
+
+.meta dt {
+  color: var(--muted);
+}
+
+.meta dd {
+  overflow-wrap: anywhere;
+}
+
+/* The watermark is a plain ruled label, set where a reader looks for it. */
+
+.header .watermark {
+  display: inline-block;
+  max-width: 100%;
+  margin: 10px 0 0;
+  padding: 2px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Body text keeps a comfortable line length. Log tables may use the full width. */
+
+.measure {
+  max-width: 70ch;
+}
+
+/* Chat: a plain list of messages */
+
+.viewer .messages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.message {
+  margin: 0 0 14px;
+}
+
+.message:last-child {
+  margin-bottom: 0;
+}
+
+.message .messageHead,
+.message .messageText {
+  margin: 0;
+}
+
+.messageTime {
+  margin-left: 4px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* CCTV still */
+
+.viewer .figure {
+  margin: 0;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+}
+
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  aspect-ratio: 16 / 9;
+  padding: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--gray);
+  text-align: center;
+}
+
+.placeholder .placeholderTitle {
+  margin: 0;
+  font-weight: 600;
+}
+
+.placeholder .placeholderCamera {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.figcaption {
+  margin-top: 12px;
+}
+
+.figcaption .caption {
+  margin: 0;
+}
+
+/* Voicemail */
+
+.audio {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 0 16px;
+}
+
+.viewer .audioMissing {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/*
+ * Log table.
+ *
+ * The wrapper is a size container, so the log can lay itself out by the width
+ * it is given and not by the window. In flag mode two files share the reading
+ * column, and each gets about a phone's width on a full-size screen.
+ *
+ * Tokens and bars carry unseen tap padding that reaches a little below their
+ * line (see RichText.module.css). The wrapper scrolls sideways when it must,
+ * so without the room under the last row it would also pick up a stray
+ * vertical scrollbar.
+ */
+
+.logWrap {
+  container-type: inline-size;
+  padding-bottom: 16px;
+}
+
+/*
+ * In a narrow space a four-column table squeezes its cells to a few letters a
+ * line. There each row becomes a short "Label: value" list instead. The header
+ * row stays in the page for screen readers.
+ */
+
+@container (max-width: 520px) {
+  .viewer .log,
+  .viewer .log tbody,
+  .viewer .log tr,
+  .viewer .log td {
+    display: block;
+  }
+
+  .viewer .log {
+    font-size: 15px;
+  }
+
+  .viewer .log thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .viewer .log tr {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* The header rule already sits above the first row. */
+  .viewer .log tbody tr:first-child {
+    padding-top: 0;
+  }
+
+  .viewer .log td {
+    padding: 2px 0;
+    border-bottom: 0;
+  }
+
+  .viewer .log td[data-label]::before {
+    content: attr(data-label) ": ";
+    font-weight: 600;
+  }
+}

@@ -1,0 +1,50 @@
+/* The answer key. Headings, lists and the fact list come from globals.css. */
+
+/* Running text keeps a readable line length on wide screens. */
+.solution {
+  max-width: 760px;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * Focus lands here when the solution is revealed. The margin keeps the heading clear of the
+ * status strip pinned to the top of the play screen, which publishes its height as --status-height.
+ */
+.heading {
+  width: fit-content;
+  scroll-margin-top: calc(var(--status-height, 0px) + 16px);
+}
+
+/* Line breaks typed into the case file are kept. */
+.explanation {
+  white-space: pre-line;
+}
+
+.source {
+  font-weight: 600;
+}
+
+.pairs li {
+  margin-bottom: 12px;
+}
+
+.pairs p {
+  margin: 0 0 2px;
+}
+
+/* Questions are longer than ordinary labels, so their column may wrap instead of pushing the answers out. */
+.solution .answers {
+  grid-template-columns: fit-content(50%) 1fr;
+}
+
+@media (max-width: 640px) {
+  /* On a phone each answer sits under its question. */
+  .solution .answers {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .solution .answers dd {
+    margin-bottom: 8px;
+  }
+}

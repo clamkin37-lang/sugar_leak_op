@@ -1,0 +1,82 @@
+/*
+ * Evidence tray: a plain list of collected tokens, and the chooser for a
+ * redaction bar. Buttons, links and the notice come from globals.css.
+ */
+
+.tray {
+  /* Lets the tray shrink inside a grid or flex column. */
+  min-width: 0;
+  /* Leaves room for a pinned bar when the page scrolls the tray into view. */
+  scroll-margin: 72px 0 16px;
+}
+
+.tray .empty {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* Collected tokens: one row each, the name on the left and Remove on the right. */
+
+.tray .list {
+  max-width: 30em;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  border-bottom: 1px solid var(--border);
+}
+
+.name {
+  min-width: 0;
+  padding: 6px 0;
+  overflow-wrap: anywhere;
+}
+
+.item .remove {
+  flex: none;
+  min-height: 40px;
+  padding: 0 2px;
+  font-size: 14px;
+}
+
+/* Choosing a token for a redaction bar */
+
+.tray .prompt:focus {
+  /* Focus lands here from code so the prompt is read out. It is not a control. */
+  outline: none;
+}
+
+.tray .choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.choices li {
+  max-width: 100%;
+}
+
+.choices button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.tray .cancelRow {
+  margin: 0;
+}
+
+.cancelRow .cancel {
+  min-height: 40px;
+  padding: 0 2px;
+}

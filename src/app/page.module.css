@@ -1,0 +1,29 @@
+/* The table and the text share one column, so the page keeps a readable width on wide screens. */
+.column {
+  max-width: 760px;
+}
+
+/* Room between the table and the line under it. */
+.wrap {
+  margin: 0 0 16px;
+}
+
+/* The action column stays on one line, so the case title is the cell that wraps. */
+.action {
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  /* Comfortable tap targets on phones: rows are 40px tall and the briefing link fills its row. */
+  .cases tbody th,
+  .cases tbody td {
+    padding-top: 11px;
+    padding-bottom: 11px;
+  }
+
+  .open {
+    display: inline-block;
+    margin: -11px 0;
+    padding: 11px 0;
+  }
+}

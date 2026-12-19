@@ -511,8 +511,23 @@ legend {
     min-height: 40px;
   }
 
+  /* The site name on its own line with the menu under it. Each link is a 40px target for a thumb. */
   .site-header .container {
-    padding-top: 8px;
-    padding-bottom: 8px;
+    display: block;
+    min-height: 0;
+  }
+
+  .site-name {
+    display: inline-block;
+    padding: 8px 0 5px;
+  }
+
+  .site-nav {
+    gap: 0 18px;
+  }
+
+  .site-nav a {
+    display: inline-block;
+    padding: 9px 0;
   }
 }
