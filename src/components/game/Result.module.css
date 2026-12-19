@@ -1,0 +1,52 @@
+/* The solved screen. Headings, the fact list, form fields and buttons come from globals.css. */
+
+/* Running text keeps a readable line length on wide screens. */
+.result {
+  max-width: 760px;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * Focus lands here right after the solve. The margin keeps the heading clear of the
+ * status strip pinned to the top of the play screen, which publishes its height as --status-height.
+ */
+.heading {
+  width: fit-content;
+  /* The solved screen opens the page, so its heading starts at the top of its block. */
+  margin-top: 0;
+  scroll-margin-top: calc(var(--status-height, 0px) + 16px);
+}
+
+/* Line breaks typed into the case file are kept. */
+.closing {
+  white-space: pre-line;
+}
+
+/* The text that "Copy result" copies, shown exactly as it will paste. */
+.share {
+  max-width: 480px;
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  white-space: pre-wrap;
+}
+
+/* A nickname is 16 characters at most, so the field does not need the full width. */
+.nickname {
+  max-width: 20em;
+}
+
+.result .next {
+  gap: 8px 16px;
+  margin-top: 20px;
+}
+
+@media (max-width: 640px) {
+  /* 40px tall for thumbs, without pushing the lines of text apart. */
+  .tap {
+    display: inline-block;
+    margin: -8px 0;
+    padding: 8px 0;
+  }
+}

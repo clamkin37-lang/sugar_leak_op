@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Source_Sans_3 } from "next/font/google";
 import Link from "next/link";
+import { SiteNav } from "@/components/SiteNav";
 import "./globals.css";
 
 const sourceSans = Source_Sans_3({
@@ -27,19 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Link href="/" className="site-name">
               Operation Sugar Leak
             </Link>
-            <nav aria-label="Main">
-              <ul className="site-nav">
-                <li>
-                  <Link href="/">Today&apos;s cases</Link>
-                </li>
-                <li>
-                  <Link href="/leaderboard">Leaderboard</Link>
-                </li>
-                <li>
-                  <Link href="/how-to-play">How to play</Link>
-                </li>
-              </ul>
-            </nav>
+            <SiteNav />
           </div>
         </header>
         {children}

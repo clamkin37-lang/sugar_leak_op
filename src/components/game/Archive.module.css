@@ -1,0 +1,298 @@
+/*
+ * The play screen. One column on a phone, two columns from 900px.
+ * Keep that breakpoint in step with DESKTOP in Archive.tsx.
+ */
+
+.archive {
+  /*
+   * Heights of the pinned strip and of the status bar inside it. Archive.tsx measures both
+   * and keeps them up to date. Other components read --status-height as well.
+   */
+  --status-height: 84px;
+  --bar-height: 84px;
+  /*
+   * Room under the status bar for a feedback line of two lines, whether or not one is
+   * showing right now, with slack for the bar itself growing a line when penalties appear.
+   */
+  --notice-room: 96px;
+  /* How far below the top of the window anything brought into view has to stop. */
+  --clear-top: calc(max(var(--status-height), var(--bar-height) + var(--notice-room)) + 8px);
+}
+
+/*
+ * Smaller than a page heading on a phone, where the screen is short. It is only as wide as
+ * its words, so the focus ring it gets when the clock starts by keyboard hugs the title.
+ */
+.title {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 8px;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+/* The status bar and the feedback line stay at the top of the window while the page scrolls. */
+.strip {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  /* Keeps the feedback line's margins inside the white ground. */
+  display: flow-root;
+  margin: 0 0 16px;
+  /* The rule sits under the whole strip, so text that scrolls beneath it is cut off at a line. */
+  border-bottom: 1px solid var(--border);
+  background: var(--white);
+}
+
+/*
+ * Anything below the strip that is scrolled into view, or takes focus, stops clear of it.
+ * It also stops clear of where the feedback line will be, so a line that shows up a moment
+ * later does not cover what was just brought into view.
+ */
+.archive .strip ~ *,
+.archive .strip ~ * * {
+  scroll-margin-top: var(--clear-top);
+}
+
+/* The solved screen comes first and is ruled off from the files under it. */
+.result {
+  margin: 0 0 24px;
+  padding: 0 0 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+/*
+ * Phone layout: one column. The two columns of the wide layout dissolve here,
+ * so their parts can be put in reading order: search, files or the open file,
+ * the evidence tray, then the accusation, hints and solution.
+ */
+
+.layout {
+  display: flex;
+  flex-direction: column;
+}
+
+.side,
+.main {
+  display: contents;
+}
+
+.search,
+.files,
+.reading,
+.tray,
+.verdict {
+  min-width: 0;
+}
+
+.search {
+  order: 1;
+  margin: 0 0 20px;
+}
+
+.files {
+  order: 2;
+}
+
+.reading {
+  order: 3;
+}
+
+.tray {
+  order: 4;
+  margin: 20px 0 0;
+  border-top: 1px solid var(--border);
+}
+
+.tray[open] {
+  padding-bottom: 12px;
+}
+
+.verdict {
+  order: 5;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 899.98px) {
+  /* The file list and the open file take turns in the same spot. Flag mode picks files from two menus instead. */
+  .viewFile .files,
+  .viewFlag .files,
+  .viewList .reading {
+    display: none;
+  }
+
+  /*
+   * A black bar is waiting for a token. The tray docks at the bottom of the window,
+   * so the file with the bar stays on screen above it.
+   */
+  .tray.trayChoosing {
+    position: sticky;
+    bottom: 0;
+    z-index: 4;
+    max-height: 60vh;
+    overflow-y: auto;
+    padding-bottom: 16px;
+    border-top-color: var(--border-strong);
+    background: var(--white);
+  }
+}
+
+/* Reading area */
+
+.back {
+  margin: 0 0 8px;
+}
+
+.back.backAfter {
+  margin: 16px 0 0;
+}
+
+.reading .backLink {
+  min-height: 40px;
+  padding: 0 2px;
+}
+
+.empty {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* Flag mode: two files, one under the other until there is room to set them side by side. */
+
+.panes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 24px;
+}
+
+.pane {
+  min-width: 0;
+}
+
+.pane + .pane {
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+/* Evidence tray: folded behind one line on a phone. */
+
+.traySummary {
+  min-height: 44px;
+  padding: 10px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* The tray brings its own heading. Under the fold line it needs less air above it. */
+.tray h2 {
+  margin-top: 4px;
+}
+
+/* The accusation heading sits right under the rule above it. */
+.accusation h2 {
+  margin-top: 0;
+}
+
+/* Two columns: search, files and the tray on the left, the reading area on the right. */
+
+@media (min-width: 900px) {
+  .archive {
+    /* The feedback line fits on one line here. */
+    --notice-room: 64px;
+  }
+
+  .title {
+    font-size: 28px;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    column-gap: 32px;
+    align-items: start;
+  }
+
+  .side,
+  .main {
+    display: block;
+    min-width: 0;
+  }
+
+  .search {
+    margin-bottom: 24px;
+  }
+
+  /* The list is always in view here, so there is nothing to go back to. */
+  .back {
+    display: none;
+  }
+
+  /* The tray is always open in the left column, without the fold line. */
+  .tray {
+    margin-top: 28px;
+    border-top: 0;
+  }
+
+  .tray[open] {
+    padding-bottom: 0;
+  }
+
+  .tray[open] > .traySummary {
+    display: none;
+  }
+
+  .tray h2 {
+    margin-top: 0;
+  }
+
+  /* The left column is as tall as the row, so the docked tray below can follow the window all the way down. */
+  .side {
+    align-self: stretch;
+  }
+
+  /*
+   * A black bar is waiting for a token. The tray stays in the window, docked in the
+   * left column, so the file with the bar never has to scroll away.
+   */
+  .tray.trayChoosing {
+    position: sticky;
+    top: var(--clear-top);
+    bottom: 0;
+    z-index: 4;
+    max-height: calc(100vh - var(--clear-top));
+    overflow-y: auto;
+    padding: 12px 0 16px;
+    border-top: 1px solid var(--border-strong);
+    background: var(--white);
+  }
+
+  .verdict {
+    margin-top: 28px;
+  }
+}
+
+/* The reading column is wide enough for two files side by side only on a full-width window. */
+
+@media (min-width: 1180px) {
+  .panes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+
+  .pane + .pane {
+    padding-top: 0;
+    padding-left: 24px;
+    border-top: 0;
+    border-left: 1px solid var(--border);
+  }
+}
+
+@media (max-width: 640px) {
+  /* The breadcrumb link gets a 40px target for a thumb without moving the line it sits on. */
+  .crumb {
+    display: inline-block;
+    margin: -10px 0;
+    padding: 10px 0;
+  }
+}

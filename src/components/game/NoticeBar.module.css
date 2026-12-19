@@ -1,0 +1,42 @@
+/* The feedback line. The border and the colored left rule come from .notice in globals.css. */
+
+/* Focus is parked here from code when a notice is dismissed. It is not a control, so it shows no ring. */
+.region:focus {
+  outline: none;
+}
+
+/* Tighter than a standard notice, because in the archive it sits in the strip that follows the page. */
+.region .bar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 8px;
+  padding: 2px 10px 2px 12px;
+  font-size: 15px;
+}
+
+/* No margin, so the empty live region takes up no room while there is nothing to say. */
+.region .text {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.bar .text {
+  padding: 4px 0;
+}
+
+.region .dismiss {
+  flex: none;
+  min-height: 30px;
+  padding: 0 2px;
+  font-size: 14px;
+}
+
+@media (max-width: 899.98px) {
+  /* A small link, but still a 40px target for a thumb. */
+  .region .dismiss {
+    min-height: 40px;
+  }
+}

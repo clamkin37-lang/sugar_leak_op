@@ -1,0 +1,59 @@
+/* Room between the table and the lines under it. */
+.board {
+  margin: 0 0 16px;
+}
+
+/*
+ * Fixed columns. The table keeps its shape while it loads, when it is empty
+ * and when a refresh brings in new names, so nothing jumps around.
+ */
+.board table {
+  min-width: 340px;
+  table-layout: fixed;
+}
+
+.rank {
+  width: 12%;
+}
+
+.name {
+  width: 31%;
+}
+
+.time {
+  width: 15%;
+}
+
+.penalties {
+  width: 20%;
+}
+
+.badge {
+  width: 22%;
+}
+
+/* A nickname with no spaces wraps inside its cell instead of running into the next column. */
+.who {
+  overflow-wrap: anywhere;
+}
+
+/* The player's own row. The "(you)" after the name says it in words. Bold only makes it quick to find. */
+.own {
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  /* Five columns on a phone. Tighter cells leave room for a 16 character nickname on one line. */
+  .board table th,
+  .board table td {
+    padding-right: 6px;
+    padding-left: 6px;
+  }
+
+  /* 40px tall for thumbs, without pushing the lines of text apart. */
+  .play {
+    display: inline-block;
+    margin: -8px 0;
+    padding: 8px 0;
+  }
+}

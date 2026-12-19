@@ -1,0 +1,77 @@
+/*
+ * The status bar. One row from 700px, which also keeps it short on a phone held sideways.
+ * On an upright phone it wraps to two or three short lines: the time and the flag switch,
+ * then the progress sentence.
+ */
+
+.bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "time action"
+    "progress progress";
+  gap: 4px 12px;
+  align-items: center;
+  /* The rule under the bar is drawn by the pinned strip in Archive.module.css, below the feedback line. */
+  padding: 8px 0;
+  background: var(--white);
+}
+
+.time {
+  grid-area: time;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  align-items: baseline;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.label {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* The countdown. Fixed-width digits, so the bar does not shiver as it counts. */
+.value {
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  font-size: 14px;
+}
+
+/* Color backs up the words beside it. It never stands alone. */
+.bad {
+  color: var(--bad);
+}
+
+.good {
+  color: var(--good);
+}
+
+.progress {
+  grid-area: progress;
+  margin: 0;
+  font-size: 14px;
+}
+
+/* Lines break between the short sentences, never inside one. */
+.sentence {
+  white-space: nowrap;
+}
+
+.bar .toggle {
+  grid-area: action;
+  white-space: nowrap;
+}
+
+@media (min-width: 700px) {
+  .bar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "time progress action";
+    gap: 0 24px;
+  }
+}

@@ -1,0 +1,40 @@
+/* The briefing screen. Headings, the fact list, the table and the buttons come from globals.css. */
+
+/* Running text keeps a readable line length on wide screens. */
+.text {
+  max-width: 760px;
+}
+
+/* A two-column table has no reason to span the page. */
+.text .penalties {
+  max-width: 320px;
+  margin: 0 0 16px;
+}
+
+/* The button sits right under the story, above the rules, so it shows without scrolling. */
+.actions {
+  margin-top: 16px;
+}
+
+/* Written with the element name so it wins over .hint-text whichever stylesheet loads first. */
+p.startNote {
+  max-width: 760px;
+  margin: 6px 0 0;
+}
+
+/* The link beside the button is as tall as the button, so it is as easy to tap. */
+.actions .back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  margin-left: 8px;
+}
+
+@media (max-width: 640px) {
+  /* The breadcrumb link gets a 40px target for a thumb without moving the line it sits on. */
+  .crumb {
+    display: inline-block;
+    margin: -10px 0;
+    padding: 10px 0;
+  }
+}

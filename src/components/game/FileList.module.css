@@ -1,0 +1,94 @@
+/* The file browser. A plain list with row borders, grouped under light gray headings. */
+
+/* Only as wide as its word, so a focus ring sent here from code hugs it. */
+.heading {
+  width: fit-content;
+  margin: 0 0 8px;
+}
+
+.groups {
+  border-top: 1px solid var(--border);
+}
+
+.group {
+  margin: 0;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border);
+  background: var(--gray);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 8px 7px 5px;
+  border: 0;
+  border-left: 3px solid transparent;
+  border-bottom: 1px solid var(--border);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.row:hover {
+  background: var(--gray);
+}
+
+/* The open file: a left rule and a heavier title, so the mark does not rest on color alone. */
+.row[aria-current="true"] {
+  border-left-color: var(--brand);
+}
+
+.row[aria-current="true"] .title {
+  font-weight: 600;
+}
+
+.titleLine {
+  display: block;
+  font-size: 15px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.row:hover .title {
+  color: var(--brand-dark);
+}
+
+/* The plain word. No pill. */
+.fresh {
+  margin-left: 2px;
+  color: var(--brand);
+}
+
+/* Time on the left, file id on the right. They stack when the line is too short for both. */
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  justify-content: space-between;
+  margin-top: 1px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.sealed {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}

@@ -1,0 +1,10 @@
+/* Running text keeps a readable line length on wide screens. */
+.text {
+  max-width: 760px;
+}
+
+/* A two-column table has no reason to span the page. */
+.text .narrow {
+  max-width: 320px;
+  margin: 0 0 16px;
+}

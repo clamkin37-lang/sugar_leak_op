@@ -1,0 +1,17 @@
+/* The screens that stand in when there is no case to play. Everything else comes from globals.css. */
+
+@media (max-width: 640px) {
+  /* The breadcrumb link gets a 40px target for a thumb without moving the line it sits on. */
+  .crumb {
+    display: inline-block;
+    margin: -10px 0;
+    padding: 10px 0;
+  }
+}
+
+/* A link that stands alone is as tall as a button, so it is as easy to tap. */
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+}
