@@ -11,22 +11,26 @@ Order today (Chase's call): backend first, then git, Vercel and Supabase, then t
 - [x] `CLAUDE.md`, `.env.example`, `TODO.md`, `supabase/schema.sql`
 - [x] `SESSION_SECRET` generated in the build container's `.env.local` (not committed)
 - [x] `/api/health`
-- [ ] Chase: import the repo into Vercel
-- [ ] Chase: create the Supabase project and run `supabase/schema.sql`
-- [ ] Chase: add the three env vars in Vercel (Production and Preview), redeploy
-- [ ] Live URL loads and `/api/health` shows `db.configured: true` and `db.reachable: true`
+- [x] Supabase project `sugar-leak` created (East US, free plan) and `supabase/schema.sql` applied. Both tables exist with RLS on and no policies.
+- [ ] Chase: switch the GitHub default branch to `main`
+- [x] Chase: imported the repo into Vercel
+- [x] Chase: added the three env vars in Vercel and redeployed. The Supabase URL is `https://ekcwzebwcaacvqkpgesp.supabase.co`. The secret key comes from the Supabase dashboard (Project Settings, API Keys).
+- [x] Live URL loads and `/api/health` shows the database configured and reachable and the session secret set (Chase confirmed 11:35 AM)
 
 ### Backend (M1 to M3 server side, done before any UI)
-- [ ] Case schema (zod), markup parser, secret stripping
-- [ ] Game engine: search, redaction, contradiction, accusation, hints, reveal, scoring
-- [ ] Signed run tokens (HMAC-SHA256)
-- [ ] Daily schedule, tiers, day number
-- [ ] Routes: today, run/start, case, search, redaction, contradiction, accuse, hint, reveal, score, leaderboard, health
-- [ ] `npm run check-cases`, wired into `npm run build`
-- [ ] Starter case 1 and case 2 as drafts
-- [ ] `CONTENT_GUIDE.md`
-- [ ] Leaderboard storage (Supabase), nickname cleaning
-- [ ] Tests, plus a full playthrough test through the route handlers
+- [x] Case schema (zod), markup parser, secret stripping
+- [x] Game engine: search, redaction, contradiction, accusation, hints, reveal, scoring
+- [x] Signed run tokens (HMAC-SHA256)
+- [x] Daily schedule, tiers, day number
+- [x] Routes: today, run/start, case, search, redaction, contradiction, accuse, hint, reveal, score, leaderboard, health
+- [x] `npm run check-cases`, wired into `npm run build`
+- [x] Starter case 1 and case 2 as drafts
+- [x] `CONTENT_GUIDE.md`
+- [x] Leaderboard storage (Supabase), nickname cleaning
+- [x] Tests (428), plus full playthroughs of both cases through the engine and the route handlers
+- [x] Case 1 played end to end over real HTTP on a local production build
+- [ ] Independent review pass on the backend, fixes applied
+- [ ] Score submit and leaderboard read checked against the live Supabase project
 
 ### M1: Archive core UI
 - [ ] Briefing screen
@@ -81,6 +85,11 @@ Order today (Chase's call): backend first, then git, Vercel and Supabase, then t
 - The manual's bigger features are out for today: Sugar ID accounts, the 10,000 point score, proof slots, the notebook timeline, the comparison graph. The brief's time-plus-penalty leaderboard is what ships.
 
 ## Open questions
+
+- Ron, Case 1: the brief has Chef Mint giving his alibi at 1:05 PM, but "stayed in the lobby until 3:00 PM" cannot be said at 1:05. The draft keeps a 1:05 PM message and puts the alibi in a 3:05 PM message. Chef Mint is the culprit (the manual's version blames Penny). He ate the tray, signed the ledger out of habit, then tore out the page.
+- Ron, Case 2: culprit is Baron Butterscotch with the manual's insurance motive. Invented details: he signed out sour dust tin 2, the dock cart is a kitchen cart carrying ledger boxes, the second voice on VM_882 is never named, Lord Truffle is safe at the audit office. A third locked file (the original audit) opens with AUDIT.
+- Ron, Case 2: three contradictions are required now (alibi vs badge swipe, supply denial vs tin 2, formula "in its case" vs the 6:00 PM audit), so the motive has to be proven. Drop the third to optional if it plays too long.
+- Chase: the Vercel site address, so the live site can be tested from the build machine.
 
 - Ron: Case 1 and Case 2 are drafts built from the brief's outlines with the manual's cast. Culprits are placeholders until Ron confirms.
 - Chase: middle tier name is still "Chewy". Keep it?

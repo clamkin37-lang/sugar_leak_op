@@ -1,0 +1,172 @@
+{
+  "id": "vault-cover-up",
+  "title": "The Sugarworks Vault Cover-Up",
+  "tier": "chewy",
+  "briefing": "Gala Eve at Sugarworks. Lord Truffle is missing from his temperature-controlled office in the East Vault wing. On his desk: a golden wrapper, a half-eaten peppermint, and caramel melted over the Everlasting Flavor Formula. The executive floor blames a thermostat glitch at midnight. The archive tells it differently. Work out who shut off the cooling, how, and why. Every time in these files comes from the plant clock, on the same night.",
+  "draft": true,
+  "files": [
+    {
+      "id": "FW_OVERRIDE_1015",
+      "type": "email",
+      "title": "FW: Thermostat override order",
+      "timestamp": "Gala Eve, 10:15 PM",
+      "locked": false,
+      "unlockKeywords": [],
+      "watermark": "CONFIDENTIAL / STICKY FINGERS ONLY",
+      "from": "Console mail, [[East Vault]] control room",
+      "to": "[[Facilities Night Desk]]",
+      "subject": "FW: Thermostat [[OVERRIDE]], East Vault",
+      "body": "Night desk,\n\n{{c1|This is a manual OVERRIDE of the [[East Vault]] thermostat. Cooling goes off now.}} I want that room warm before [[midnight]].\n\nSend no technician. If anyone asks tomorrow, the unit had a glitch.\n\nSigned,\n[REDACTED:r1]\n\nConsole footer: typed at the East Vault control room console at [[10:15 PM]]. Console mail cannot be sent from outside the room."
+    },
+    {
+      "id": "CAM_04_DOCK_1148",
+      "type": "cctv",
+      "title": "Loading dock, cart leaving",
+      "timestamp": "Gala Eve, 11:48 PM",
+      "locked": false,
+      "unlockKeywords": [],
+      "camera": "Camera 04, Loading Dock",
+      "image": "/evidence/cam-04-dock-1148.jpg",
+      "caption": "[[11:48 PM]]. A person in a long coat pushes a cart out of the [[loading dock]]. The face is turned away from the camera. The cart is stenciled [[KITCHEN CART 3]]. Two ledger boxes sit under a tablecloth. One label reads [[PRIOR COUNTS]]. A tin lies on its side on the lower shelf with the lid off. Its tag reads [[SOUR_DUST]], [[TIN 2]]. A trail of green powder runs from the cart back to the dock door."
+    },
+    {
+      "id": "VM_882",
+      "type": "voicemail",
+      "title": "Voicemail 882",
+      "timestamp": "Gala Eve, 9:36 PM",
+      "locked": false,
+      "unlockKeywords": [],
+      "from": "[[Lord Truffle]], office line",
+      "to": "[[Miss Marshmallow]], mailbox 882",
+      "duration": "0:41",
+      "transcript": "[STATIC]\nLORD TRUFFLE: Marshmallow, take this down. Wait.\nSECOND VOICE: You are not taking that count to the gala.\nLORD TRUFFLE: The count is the count. It goes to the [[audit office]] tonight.\nSECOND VOICE: By morning it will not matter. [UNINTELLIGIBLE]\n[DOOR SLAMS]\n[LOUD CRUNCHING SOUND]\nLORD TRUFFLE: Marshmallow, listen. If the [[East Vault]] runs warm tonight, it is no glitch. Read the [[original audit]]. And do not trust anything signed by [STATIC]\n[MESSAGE ENDS]"
+    },
+    {
+      "id": "CHAT_GALA_CRISIS",
+      "type": "chat",
+      "title": "Crisis chat after the alarm",
+      "timestamp": "Gala Eve night, 12:14 AM",
+      "locked": false,
+      "unlockKeywords": [],
+      "channel": "#gala-crisis",
+      "messages": [
+        { "author": "Miss Marshmallow", "time": "12:14 AM", "text": "[[Lord Truffle]] is not in his office and not answering his line. On his desk: one [[golden wrapper]], half a peppermint, and caramel melted all over the [[Everlasting Flavor Formula]] case." },
+        { "author": "Miss Marshmallow", "time": "12:15 AM", "text": "{{c2|Official line from the executive floor: the East Vault thermostat glitched on its own at midnight.}}" },
+        { "author": "Inspector Fudge", "time": "12:16 AM", "text": "Lines are for guests. [[Baron Butterscotch]], [[Dr. Bonbon]], [[Chef Mint]]: account for tonight. Short answers." },
+        { "author": "Baron Butterscotch", "time": "12:18 AM", "text": "{{c3|I was in the [[ballroom]] checking gala invoices from 9:00 PM until the alarm. I first learned of the damage at midnight.}}" },
+        { "author": "Baron Butterscotch", "time": "12:19 AM", "text": "{{c4|The formula was in its case when the heat hit. It is a total loss.}} Sad, but insured. I will file the heat-loss claim at dawn." },
+        { "author": "Dr. Bonbon", "time": "12:20 AM", "text": "{{c5|Yes, I asked Facilities for heat tonight. For [[Test Cabinet B]] and nothing else.}} Read my request." },
+        { "author": "Chef Mint", "time": "12:21 AM", "text": "{{c6|My sour dust went back to the lab before ten, lid sealed.}} After that I was plating in the [[gala kitchen]]. Also, one of my carts walked off around eleven." },
+        { "author": "Baron Butterscotch", "time": "12:22 AM", "text": "{{c7|I have not signed for a single lab supply all year.}} Powder is a kitchen matter. Ask the chef." },
+        { "author": "Inspector Fudge", "time": "12:24 AM", "text": "The dock camera has a green trail at [[11:48 PM]]. The lab says one tin is still out. I am pulling the badge log and the supply log." }
+      ]
+    },
+    {
+      "id": "MAIL_CABINET_B_0820",
+      "type": "email",
+      "title": "Heat request for Test Cabinet B",
+      "timestamp": "Gala Eve, 8:20 PM",
+      "locked": false,
+      "unlockKeywords": [],
+      "from": "[[Dr. Bonbon]]",
+      "to": "[[Facilities Night Desk]]",
+      "subject": "Heat request: [[Test Cabinet B]]",
+      "body": "Night desk,\n\nPlease warm [[Test Cabinet B]] to 30 degrees for my overnight caramel stretch test. Touch nothing else. The gala caramel is temperamental and so am I.\n\nDr. Bonbon\n\nREPLY from Facilities Night Desk, [[8:55 PM]]:\n{{c8|Done. Cabinet B only. It runs on its own dial in the research lab and is not on the East Vault cooling line.}}"
+    },
+    {
+      "id": "LAB_SUPPLY_LOG",
+      "type": "log",
+      "title": "Lab Supply Log",
+      "timestamp": "Gala Eve, 4:00 PM to midnight",
+      "locked": true,
+      "unlockKeywords": ["SOUR_DUST", "green powder", "supply log"],
+      "columns": ["Out", "Item", "Signed out to", "Status"],
+      "rows": [
+        ["[[4:30 PM]]", "[[SOUR_DUST]], [[TIN 1]]", "[[Chef Mint]]", "{{c9|Tin 1 returned by [[Chef Mint]] at [[9:05 PM]]. Lid sealed. Back on the shelf.}}"],
+        ["7:10 PM", "Golden wrappers, one roll", "[[Miss Marshmallow]]", "Returned 7:50 PM. For Lord Truffle's desk peppermints."],
+        ["8:05 PM", "Caramel base, 2 kg", "[[Dr. Bonbon]]", "In use at [[Test Cabinet B]]. Overnight stretch test."],
+        ["[[8:40 PM]]", "[[SOUR_DUST]], [[TIN 2]]", "[[Baron Butterscotch]]", "{{c10|Tin 2 signed out to [[Baron Butterscotch]] at 8:40 PM. Reason given: finance spot count. Not returned.}}"],
+        ["Stock note", "[[SOUR_DUST]]", "Supply clerk", "Green sour powder for gala garnish. Two tins exist. Nobody else signed for any tonight."]
+      ]
+    },
+    {
+      "id": "BADGE_SWIPE_LOG",
+      "type": "log",
+      "title": "Badge Swipe Log, East Vault control room",
+      "timestamp": "Gala Eve, 6:00 PM to midnight",
+      "locked": true,
+      "unlockKeywords": ["OVERRIDE", "control room", "badge log"],
+      "watermark": "SECURITY / INSPECTOR FUDGE ONLY",
+      "columns": ["Time", "Badge", "Event"],
+      "rows": [
+        ["[[6:02 PM]]", "[[Inspector Fudge]]", "Evening door check. Out at 6:03 PM."],
+        ["[[7:31 PM]]", "[[Dr. Bonbon]]", "Dropped off the gala cooling schedule. Out at 7:36 PM."],
+        ["[[10:12 PM]]", "[[Baron Butterscotch]]", "{{c11|[[Baron Butterscotch]] badged into the East Vault control room at 10:12 PM. Thumbprint matched.}}"],
+        ["[[10:19 PM]]", "[[Baron Butterscotch]]", "Badged out. Room empty."],
+        ["Door rule", "Security", "One badge, one person. No other swipes before the midnight alarm."]
+      ]
+    },
+    {
+      "id": "AUDIT_EF3_0600",
+      "type": "memo",
+      "title": "Original audit, formula inventory",
+      "timestamp": "Gala Eve, 6:00 PM. Desk note added 11:55 PM.",
+      "locked": true,
+      "unlockKeywords": ["AUDIT", "original audit", "audit office"],
+      "watermark": "ORIGINAL / DO NOT MELT",
+      "body": "INVENTORY AUDIT, [[6:00 PM]]. Counted by [[Lord Truffle]].\n\n{{c12|At the 6:00 PM count the [[Everlasting Flavor Formula]], lot [[EF-3]], was already missing. Its case held a caramel display seal and nothing else.}}\n\nThe prior count, which listed the formula as present, was signed by Finance.\n\nPOLICY NOTE: The insurer pays for stock destroyed by heat. It pays nothing for stock that was already missing.\n\nAUDIT OFFICE DESK NOTE, 11:55 PM: [[Lord Truffle]] checked in at [[9:58 PM]] with this ledger, crunching a peppermint. He has not left the duty clerk's desk since. Phone off, by his own order. He is fine. He is not pleased."
+    }
+  ],
+  "hints": [
+    "A glitch does not sign its orders. Who was standing in the room when this one was typed?",
+    "Search OVERRIDE and read the badge log beside the 10:15 PM email. Then search SOUR_DUST and read the supply log beside the dock camera.",
+    "Compare the 10:12 PM swipe with the ballroom alibi. Compare the tin that never came back with the boast about lab supplies. Then read the original audit before you name a motive."
+  ],
+  "accusation": {
+    "questions": [
+      {
+        "id": "who",
+        "prompt": "Who shut off the East Vault cooling?",
+        "options": ["Baron Butterscotch", "Dr. Bonbon", "Chef Mint", "Lord Truffle"]
+      },
+      {
+        "id": "how",
+        "prompt": "How was it done?",
+        "options": [
+          "A thermostat glitch at midnight",
+          "A manual override typed at the control room console",
+          "Heat leaking over from Test Cabinet B",
+          "A remote order sent from the ballroom"
+        ]
+      },
+      {
+        "id": "why",
+        "prompt": "Why do it?",
+        "options": [
+          "To destroy the formula before the gala",
+          "To cover for Dr. Bonbon's warming test",
+          "To back a false heat-loss claim and hide a formula that was already missing"
+        ]
+      }
+    ]
+  },
+  "solution": {
+    "contradictions": [
+      { "claims": ["c3", "c11"], "required": true, "note": "The Baron says he was in the ballroom from 9:00 PM. His badge and thumbprint opened the control room at 10:12 PM." },
+      { "claims": ["c7", "c10"], "required": true, "note": "The Baron says he never signs for lab supplies. Sour dust tin 2 is signed out to him and never came back." },
+      { "claims": ["c1", "c2"], "required": false, "note": "The official line says a glitch at midnight. The order says a manual override at 10:15 PM." },
+      { "claims": ["c1", "c3"], "required": false, "note": "Fair once the signature is revealed: the Baron signed the 10:15 PM order he says he knew nothing about until midnight." },
+      { "claims": ["c4", "c12"], "required": true, "note": "The Baron says the formula was in its case when the heat hit. The 6:00 PM audit found the case already empty." }
+    ],
+    "redactions": {
+      "r1": ["Baron Butterscotch"]
+    },
+    "accusation": {
+      "who": "Baron Butterscotch",
+      "how": "A manual override typed at the control room console",
+      "why": "To back a false heat-loss claim and hide a formula that was already missing"
+    },
+    "explanation": "The override order was typed at the control room console at 10:15 PM, and the only badge inside was Baron Butterscotch's, in at 10:12 PM, so his ballroom alibi melts. The green trail at the dock came from sour dust tin 2, the tin he signed out and never returned. Chef Mint's tin was back on the shelf at 9:05 PM, and Dr. Bonbon's heat request only ever touched Test Cabinet B. The original audit shows the formula was already missing at 6:00 PM, so the heat destroyed nothing: it was cover for a false insurance claim, and Lord Truffle spent the night safe at the audit office."
+  },
+  "closing": "The vault ran warm, the seal ran, and the formula was gone before either. Finance bet that nobody would read the night in order. Lord Truffle finished his peppermint at the audit office."
+}

@@ -1,0 +1,23 @@
+{
+  "gameName": "Operation Sugar Leak",
+  "launchDate": "2026-12-19",
+  "tiers": [
+    { "id": "quick", "label": "Quick to Melt", "timeLimitSec": 300 },
+    { "id": "chewy", "label": "Chewy", "timeLimitSec": 600 },
+    { "id": "hard", "label": "Hard to Crack", "timeLimitSec": 900 }
+  ],
+  "penalties": {
+    "redaction": 15,
+    "contradiction": 30,
+    "accusation": 60,
+    "hint": 60
+  },
+  "rankBadges": [
+    { "maxRank": 1, "label": "Golden Truffle" },
+    { "maxRank": 3, "label": "Silver Wrapper" },
+    { "maxRank": 10, "label": "Peppermint Sleuth" },
+    { "maxRank": null, "label": "Gumdrop" }
+  ],
+  "hintTraces": ["Sticky fingerprint", "Cinnamon smudge", "Popping candy fizz"],
+  "share": { "right": "🍬", "wrong": "💥" }
+}

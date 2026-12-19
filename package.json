@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "check-cases": "tsx --conditions=react-server scripts/check-cases.ts"
   },
   "dependencies": {

@@ -1,0 +1,144 @@
+{
+  "id": "mint-ledger",
+  "title": "The Missing Mint Ledger",
+  "tier": "quick",
+  "briefing": "The judges are due at four. Batch PB-07, the only tray of peppermint bark, vanished from the breakroom fridge before the afternoon shift. Three people had a reason to open that door. One of them is lying about the afternoon. Work out who took the bark, how, and when. Start with the breakroom chat.",
+  "draft": true,
+  "files": [
+    {
+      "id": "EMAIL_JUDGES_03",
+      "type": "email",
+      "title": "Judges at four, hands off the bark",
+      "timestamp": "1:00 PM",
+      "locked": false,
+      "unlockKeywords": [],
+      "from": "[[Miss Marshmallow]]",
+      "to": "All kitchen staff",
+      "subject": "Judges at [[4:00 PM]]. Hands off [[PB-07]].",
+      "body": "Team,\n\n{{c3|The judges arrive at [[4:00 PM]].}} Our entry is batch [[PB-07]]: white peppermint bark with green mint flecks. One tray. There is no spare.\n\nIt sits on [[Shelf B]] of the [[breakroom]] fridge. [[Penny Peppermint]] collects it with the packing cart at [[2:40 PM]]. Nobody else touches it.\n\nAnything that leaves that fridge gets signed in the [[mint ledger]]. Yes, [[Chef Mint]], even a taste. I know your recipe lost. The rule still stands.\n\nMiss Marshmallow\nExecutive Assistant"
+    },
+    {
+      "id": "CHAT_BREAKROOM_02",
+      "type": "chat",
+      "title": "Breakroom channel, the afternoon",
+      "timestamp": "1:05 PM",
+      "locked": false,
+      "unlockKeywords": [],
+      "channel": "#breakroom",
+      "messages": [
+        {
+          "author": "Chef Mint",
+          "time": "1:05 PM",
+          "text": "Memo read. {{c4|[[PB-07]] went on [[Shelf B]] at [[12:55 PM]]. Signed in the [[mint ledger]].}} I have not been near it since."
+        },
+        {
+          "author": "Penny Peppermint",
+          "time": "2:42 PM",
+          "text": "Came up for [[PB-07]]. The tray is on [[Shelf B]]. The bark is gone. So is today's page of the [[mint ledger]]. {{c5|I was at the [[packing desk]] until [[2:40 PM]].}}"
+        },
+        {
+          "author": "Penny Peppermint",
+          "time": "2:43 PM",
+          "text": "[[Mr. Crumble]], you binned [[PB-06]] at lunch. Did you bin this one too?"
+        },
+        {
+          "author": "Mr. Crumble",
+          "time": "2:46 PM",
+          "text": "I did not. {{c6|I checked the seal at [[2:06 PM]]. The bark was there.}} Then I went back to the [[Quality Lab]]. Play my voicemail to [[Miss Marshmallow]]."
+        },
+        {
+          "author": "Chef Mint",
+          "time": "3:05 PM",
+          "text": "Penny had the cart. Crumble had the bin. Do not look at me. {{c1|I did not touch the fridge after [[1:00 PM]]. I was in the [[lobby]] from then until [[3:00 PM]].}} Ask the ficus."
+        }
+      ]
+    },
+    {
+      "id": "VM_LAB_04",
+      "type": "voicemail",
+      "title": "Seal report, left on the front desk line",
+      "timestamp": "2:11 PM",
+      "locked": false,
+      "unlockKeywords": [],
+      "from": "[[Mr. Crumble]] (desk phone, [[Quality Lab]])",
+      "to": "[[Miss Marshmallow]]",
+      "duration": "8:04",
+      "transcript": "[STATIC] Miss Marshmallow. Mr. Crumble here. {{c7|It is [[2:11 PM]] and I am at my desk in the [[Quality Lab]].}} Seal report, for the judges' file. [[PB-06]] failed. Binned. [[PB-07]] passed at [[2:06 PM]]. Barely. [CRUNCHING SOUND] Pardon. Carrot sticks. I do not eat product. I will now read all forty seal numbers. Please do not hang up. [UNINTELLIGIBLE] ...and forty. That is everything. The time is [[2:19 PM]]. Good day."
+    },
+    {
+      "id": "CCTV_HALL_01",
+      "type": "cctv",
+      "title": "Hall camera still, breakroom door",
+      "timestamp": "2:18 PM",
+      "locked": false,
+      "unlockKeywords": [],
+      "camera": "CAM 01 / Hall",
+      "image": "/evidence/cctv-hall-01.jpg",
+      "caption": "{{c2|[[2:18 PM]]. [[Chef Mint]] walks out of the [[breakroom]] into the hall. Face to the camera. Name stitched on the coat.}} Right hand: a [[frosting spatula]], green flecks on the blade. Coat pocket: a folded sheet of paper. No tray. No tin."
+    },
+    {
+      "id": "LOG_LEDGER_05",
+      "type": "log",
+      "title": "Mint ledger, torn page (recovered)",
+      "timestamp": "3:20 PM",
+      "locked": true,
+      "unlockKeywords": ["MINT LEDGER", "LEDGER", "PB-07"],
+      "watermark": "RECOVERED / HALL RECYCLING BIN",
+      "columns": ["Time", "Name", "Item", "Note"],
+      "rows": [
+        ["[[12:40 PM]]", "[[Mr. Crumble]]", "[[PB-06]]", "OUT. Rejected lot. Binned."],
+        ["[[12:55 PM]]", "[[Chef Mint]]", "[[PB-07]]", "IN. [[Shelf B]]. For the judges."],
+        ["[[2:06 PM]]", "[[Mr. Crumble]]", "[[PB-07]]", "{{c8|Seal check. Passed. Nothing removed.}}"],
+        ["[[2:14 PM]]", "[REDACTED:r1]", "[[PB-07]]", "OUT. \"One taste.\" Name smeared. Green flecks in the smear."],
+        ["[[3:20 PM]]", "[[Inspector Fudge]]", "Torn page", "Found in the hall recycling bin. Tray still on [[Shelf B]]. Scraped clean, blade marks."]
+      ]
+    }
+  ],
+  "hints": [
+    "One alibi covers the whole afternoon. Who gave it, and can anything check it?",
+    "Put the breakroom chat beside the hall camera still. Then search for the sheet the staff keep naming.",
+    "Compare the lobby alibi with the 2:18 PM still. Then ask whose tool matches the smear on the ledger."
+  ],
+  "accusation": {
+    "questions": [
+      {
+        "id": "who",
+        "prompt": "Who took the bark?",
+        "options": ["Chef Mint", "Penny Peppermint", "Mr. Crumble"]
+      },
+      {
+        "id": "how",
+        "prompt": "How did the bark leave the fridge?",
+        "options": [
+          "Scraped off the tray with a frosting spatula",
+          "Rolled out on the packing cart",
+          "Binned as a rejected lot"
+        ]
+      },
+      {
+        "id": "when",
+        "prompt": "When was the bark taken?",
+        "options": ["12:55 PM", "2:14 PM", "2:40 PM", "3:05 PM"]
+      }
+    ]
+  },
+  "solution": {
+    "contradictions": [
+      {
+        "claims": ["c1", "c2"],
+        "required": true,
+        "note": "Chef Mint says he was in the lobby from 1:00 PM until 3:00 PM. The hall camera has him leaving the breakroom at 2:18 PM."
+      }
+    ],
+    "redactions": {
+      "r1": ["Chef Mint"]
+    },
+    "accusation": {
+      "who": "Chef Mint",
+      "how": "Scraped off the tray with a frosting spatula",
+      "when": "2:14 PM"
+    },
+    "explanation": "Chef Mint swore he was in the lobby from 1:00 PM until 3:00 PM, but the hall camera has him leaving the breakroom at 2:18 PM with a green-flecked frosting spatula and a folded page in his pocket. The torn ledger page shows the bark sealed at 2:06 PM and signed out at 2:14 PM under a name smeared with the same green flecks, and the tray was left behind, scraped clean. Mr. Crumble was on his Quality Lab phone from 2:11 PM to 2:19 PM, and the bark was already gone when Penny Peppermint came up at 2:40 PM."
+  },
+  "closing": "One taste became one tray. A chef signs for everything, even the things he swears he never touched."
+}
