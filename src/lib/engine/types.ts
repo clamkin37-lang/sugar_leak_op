@@ -206,6 +206,11 @@ export type RedactionResponse = RunEnvelope & {
 export type ContradictionResponse = RunEnvelope & {
   result: GuessResult;
   claims: [string, string];
+  /**
+   * Present when the result is "correct" or "already". False means the pair is
+   * a real contradiction the case does not need, so the progress count stays put.
+   */
+  required?: boolean;
   addedPenaltySec: number;
 };
 export type AccuseResponse = RunEnvelope & {

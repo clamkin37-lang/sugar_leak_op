@@ -13,6 +13,7 @@ export const GET = guarded("health", async () => {
     db: {
       configured: db.configured,
       reachable: db.reachable,
+      secretKey: db.secretKey,
     },
     sessionSecret: hasSessionSecret(),
     cases: getCases().length,

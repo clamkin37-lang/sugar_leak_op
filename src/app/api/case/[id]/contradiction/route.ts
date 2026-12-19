@@ -23,6 +23,7 @@ export const POST = guarded(
       ...envelope(c, result.state, now),
       result: result.result,
       claims: result.claims,
+      ...(result.required !== undefined ? { required: result.required } : {}),
       addedPenaltySec: result.addedPenaltySec,
     };
     return ok(response);

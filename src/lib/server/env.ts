@@ -20,6 +20,23 @@ export function isDbConfigured(): boolean {
   return supabaseEnv() !== null;
 }
 
+/**
+ * True when a Supabase key is a secret key: the "sb_secret_" kind, or an older
+ * JWT key whose role is service_role. The publishable and anon keys read as
+ * false. Only the kind of key is worked out here. The key itself goes nowhere.
+ */
+export function isSecretKey(key: string): boolean {
+  if (key.startsWith("sb_secret_")) return true;
+  const parts = key.split(".");
+  if (parts.length !== 3) return false;
+  try {
+    const payload: unknown = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
+    return typeof payload === "object" && payload !== null && "role" in payload && payload.role === "service_role";
+  } catch {
+    return false;
+  }
+}
+
 /** True when a real SESSION_SECRET is set. Without one, scores are not accepted. */
 export function hasSessionSecret(): boolean {
   return read("SESSION_SECRET") !== null;

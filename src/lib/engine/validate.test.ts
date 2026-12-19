@@ -1,8 +1,11 @@
 import { describe, it, expect } from "vitest";
+import { richTextsOf } from "./public";
+import { fileSchema } from "./schema";
 import type { GameConfig } from "./schema";
 import { validateCase, validateContent } from "./validate";
 
 const EM_DASH = "\u2014";
+const PLAIN_ONLY = "markup does not work in this field. Type plain text here, with no [[ ]], {{ }} or [REDACTED].";
 
 const config: GameConfig = {
   gameName: "Test Game",
@@ -23,7 +26,7 @@ function goodCase() {
     id: "test-tin",
     title: "The Test Tin",
     tier: "quick",
-    briefing: "A tin of [[toffee]] is gone. Start with the breakroom chat.",
+    briefing: "A tin of toffee is gone. Start with the breakroom chat.",
     files: [
       {
         id: "CHAT_01",
@@ -72,6 +75,68 @@ function goodCase() {
 }
 
 type Fixture = ReturnType<typeof goodCase>;
+
+/**
+ * One plain file of each type, to add to the good case. None is locked and
+ * none holds markup. No text repeats inside a file, so a test can find a
+ * field by what it says.
+ */
+const oneOfEach = {
+  email: {
+    id: "MAIL_01",
+    type: "email",
+    title: "Order for one tin",
+    timestamp: "8:00 AM",
+    watermark: "KITCHEN COPY",
+    from: "Dot",
+    to: "Kitchen staff",
+    subject: "Tin order",
+    body: "One tin, as agreed.",
+  },
+  chat: {
+    id: "CHAT_02",
+    type: "chat",
+    title: "Kitchen chat",
+    timestamp: "8:05 AM",
+    channel: "#kitchen",
+    messages: [{ author: "Dot", time: "8:06 AM", text: "Order placed." }],
+  },
+  cctv: {
+    id: "CCTV_02",
+    type: "cctv",
+    title: "Dock camera",
+    timestamp: "8:10 AM",
+    camera: "CAM 3",
+    image: "/evidence/cctv-02.jpg",
+    caption: "A cart at the dock.",
+  },
+  voicemail: {
+    id: "VM_01",
+    type: "voicemail",
+    title: "Front desk voicemail",
+    timestamp: "8:15 AM",
+    from: "Unknown caller",
+    to: "Front desk",
+    duration: "0:14",
+    audio: "/evidence/vm-01.mp3",
+    transcript: "Leave the tin where it is.",
+  },
+  log: {
+    id: "LOG_01",
+    type: "log",
+    title: "Supply log",
+    timestamp: "9:30 AM",
+    columns: ["Time", "Name"],
+    rows: [["9:00 AM", "Dot"]],
+  },
+  memo: {
+    id: "MEMO_09",
+    type: "memo",
+    title: "Kitchen memo",
+    timestamp: "8:20 AM",
+    body: "Count the tins every night.",
+  },
+};
 
 /** Validates the good case after one change. */
 function check(change: (raw: Fixture) => void) {
@@ -211,14 +276,165 @@ describe("validateCase", () => {
       expect(report.errors[0]).toMatch(/^Case "test-tin", file CHAT_01, message 2: "\[REDACTED\]" needs an id/);
     });
 
-    it("allows tokens in the briefing but not claims or redactions", () => {
+    it("rejects every kind of markup in the briefing, which is shown as plain text", () => {
+      for (const briefing of [
+        "A tin of [[toffee]] is gone.",
+        "{{c9|Nobody saw a thing.}}",
+        "Ask [REDACTED:r9].",
+        "A tin of toffee]] is gone.",
+      ]) {
+        const report = check((raw) => {
+          raw.briefing = briefing;
+        });
+        expect(report.errors).toEqual([`Case "test-tin", briefing: ${PLAIN_ONLY}`]);
+      }
+    });
+
+    it("rejects markup in the other plain fields and says where", () => {
       const report = check((raw) => {
-        raw.briefing = "A tin of [[toffee]] is gone. {{c9|Nobody saw a thing.}} Ask [REDACTED:r9].";
+        raw.title = "The [[Test]] Tin";
+        raw.files[0].title = "Breakroom chat at [[1:05 PM]]";
+        raw.files[0].timestamp = "{{c8|1:05 PM}}";
+        raw.files[0].channel = "#[[breakroom]]";
+        const messages = raw.files[0].messages;
+        if (messages) {
+          messages[0].author = "[[Chef Mint]]";
+          messages[1].time = "[REDACTED:r1]";
+        }
+        raw.files[1].camera = "[[CAM 2]]";
+        raw.files[2].unlockKeywords = ["PROJECT_JAWBREAKER", "[[Project Jawbreaker]]"];
+        raw.hints[0] = "Ask [[Chef Mint]].";
+        raw.accusation.questions[0].prompt = "Who took the [[tin]]?";
       });
       expect(report.errors).toEqual([
-        'Case "test-tin", briefing: claim "c9" cannot go in the briefing. Move it into a file.',
-        'Case "test-tin", briefing: redaction "r9" cannot go in the briefing. Move it into a file.',
+        `Case "test-tin", title: ${PLAIN_ONLY}`,
+        `Case "test-tin", files[0] (CHAT_01) > title: ${PLAIN_ONLY}`,
+        `Case "test-tin", files[0] (CHAT_01) > timestamp: ${PLAIN_ONLY}`,
+        `Case "test-tin", files[0] (CHAT_01) > channel: ${PLAIN_ONLY}`,
+        `Case "test-tin", files[0] (CHAT_01) > messages[0] (item 1) > author: ${PLAIN_ONLY}`,
+        `Case "test-tin", files[0] (CHAT_01) > messages[1] (item 2) > time: ${PLAIN_ONLY}`,
+        `Case "test-tin", files[1] (CCTV_01) > camera: ${PLAIN_ONLY}`,
+        `Case "test-tin", files[2] (MEMO_01) > unlockKeywords[1]: ${PLAIN_ONLY}`,
+        `Case "test-tin", hints[0]: ${PLAIN_ONLY}`,
+        `Case "test-tin", accusation > questions[0] (who) > prompt: ${PLAIN_ONLY}`,
       ]);
+    });
+
+    it("rejects markup in the answer key, the closing line, watermarks, log headers and voicemail lengths", () => {
+      const raw = goodCase();
+      const report = validateCase(
+        {
+          ...raw,
+          closing: "The [[tin]] is back.",
+          files: [
+            ...raw.files,
+            { ...oneOfEach.log, watermark: "[[SEALED]]", columns: ["Time", "[[Name]]"] },
+            { ...oneOfEach.voicemail, duration: "[[0:14]]" },
+          ],
+          solution: {
+            ...raw.solution,
+            contradictions: [{ claims: ["c1", "c2"], required: true, note: "See [[CCTV_01]]." }],
+            explanation: "{{c1|He lied.}}",
+          },
+        },
+        config,
+      );
+      expect(report.errors).toEqual([
+        `Case "test-tin", files[3] (LOG_01) > watermark: ${PLAIN_ONLY}`,
+        `Case "test-tin", files[3] (LOG_01) > columns[1]: ${PLAIN_ONLY}`,
+        `Case "test-tin", files[4] (VM_01) > duration: ${PLAIN_ONLY}`,
+        `Case "test-tin", solution > contradictions[0] (item 1) > note: ${PLAIN_ONLY}`,
+        `Case "test-tin", solution > explanation: ${PLAIN_ONLY}`,
+        `Case "test-tin", closing: ${PLAIN_ONLY}`,
+      ]);
+    });
+
+    it("leaves all-caps square brackets alone in plain fields", () => {
+      const report = check((raw) => {
+        raw.briefing = "The line went dead. [STATIC] Start with the breakroom chat.";
+        raw.files[1].camera = "[OFFLINE] CAM 2";
+      });
+      expect(report.errors).toEqual([]);
+    });
+
+    /** Every string in a value, however deep. */
+    function stringsIn(value: unknown): string[] {
+      if (typeof value === "string") return [value];
+      if (typeof value !== "object" || value === null) return [];
+      return Object.values(value).flatMap(stringsIn);
+    }
+
+    /** A copy with a change made to every string that passes the test. */
+    function rewrite(value: unknown, wanted: (text: string) => boolean, change: (text: string) => string): unknown {
+      if (typeof value === "string") return wanted(value) ? change(value) : value;
+      if (Array.isArray(value)) return value.map((item) => rewrite(item, wanted, change));
+      if (typeof value !== "object" || value === null) return value;
+      return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, rewrite(inner, wanted, change)]));
+    }
+
+    // The validator keeps its own list of the fields the game parses. These two tests fail if that
+    // list and richTextsOf (the game's list) ever disagree, in either direction.
+    describe.each(Object.values(oneOfEach))("file type $type", (plain) => {
+      const file = fileSchema.parse(plain);
+      const parsed = new Set(richTextsOf(file).map((entry) => entry.text));
+      // Fields that are checked by a pattern, or are not text players read.
+      const fixed = new Set(["id", "type", "image", "audio"].map((key) => (plain as Record<string, unknown>)[key]));
+
+      it("has no repeated text, so each field can be found by what it says", () => {
+        const all = stringsIn(plain);
+        expect(new Set(all).size).toBe(all.length);
+      });
+
+      it("accepts markup in every field the game parses", () => {
+        const marked = rewrite(plain, (text) => parsed.has(text), (text) => `[[${text}]]`);
+        const report = check((raw) => {
+          raw.files.push(marked as (typeof raw.files)[number]);
+        });
+        expect(report.errors).toEqual([]);
+      });
+
+      it("rejects markup in every other field", () => {
+        const others = stringsIn(plain).filter((text) => !parsed.has(text) && !fixed.has(text));
+        expect(others.length).toBeGreaterThan(1);
+        const marked = rewrite(plain, (text) => others.includes(text), (text) => `[[${text}]]`);
+        const report = check((raw) => {
+          raw.files.push(marked as (typeof raw.files)[number]);
+        });
+        expect(report.errors).toHaveLength(others.length);
+        for (const error of report.errors) expect(error).toContain(PLAIN_ONLY);
+      });
+    });
+  });
+
+  describe("4b. log rows", () => {
+    it("rejects a row with too few or too many cells and names the file and the row", () => {
+      const report = check((raw) => {
+        raw.files.push({
+          ...oneOfEach.log,
+          columns: ["Time", "Name", "Item"],
+          rows: [["9:00 AM", "Dot", "Toffee"], ["9:05 AM", "Dot"], ["9:10 AM", "Dot", "Toffee", "extra"], [], ["9:20 AM"]],
+        } as unknown as (typeof raw.files)[number]);
+      });
+      expect(report.errors).toEqual([
+        'Case "test-tin", file LOG_01, row 2: this row has 2 cells, but the log has 3 columns. Give every row one cell per column. Use "" for an empty cell.',
+        'Case "test-tin", file LOG_01, row 3: this row has 4 cells, but the log has 3 columns. Give every row one cell per column. Use "" for an empty cell.',
+        'Case "test-tin", file LOG_01, row 4: this row has 0 cells, but the log has 3 columns. Give every row one cell per column. Use "" for an empty cell.',
+        'Case "test-tin", file LOG_01, row 5: this row has 1 cell, but the log has 3 columns. Give every row one cell per column. Use "" for an empty cell.',
+      ]);
+    });
+
+    it("accepts full rows, including rows with empty cells", () => {
+      const report = check((raw) => {
+        raw.files.push({
+          ...oneOfEach.log,
+          columns: ["Time", "Name", "Item"],
+          rows: [
+            ["9:00 AM", "Dot", "Toffee"],
+            ["9:05 AM", "", ""],
+          ],
+        } as unknown as (typeof raw.files)[number]);
+      });
+      expect(report.errors).toEqual([]);
     });
   });
 
@@ -305,7 +521,7 @@ describe("validateCase", () => {
         raw.files[2].unlockKeywords = ["SOUR_DUST", "OVERRIDE"];
       });
       expect(report.errors).toEqual([
-        'Case "test-tin", file MEMO_01, unlockKeywords: none of its keywords ("SOUR_DUST", "OVERRIDE") appear in text players can reach, so this file can never be unlocked. Put one of them in the briefing or in a file players can open.',
+        'Case "test-tin", file MEMO_01, unlockKeywords: none of its keywords ("SOUR_DUST", "OVERRIDE") appear in text players can reach, so this file can never be unlocked. Put one of them in the briefing or in a file players can open. A keyword has to be written out whole, not as part of a longer word.',
       ]);
     });
 
@@ -326,14 +542,52 @@ describe("validateCase", () => {
 
     it("finds keywords in the briefing, titles, chat authors and log headers", () => {
       const report = check((raw) => {
-        raw.briefing = "A tin of [[toffee]] is gone. Mind the [[sugar rush]].";
+        raw.briefing = "A tin of toffee is gone. Mind the sugar rush.";
         raw.files.push(
+          { ...oneOfEach.log, columns: ["Time", "Badge holder"] } as unknown as (typeof raw.files)[number],
           lockedMemo("MEMO_A", ["SUGAR_RUSH"], "From the briefing."),
           lockedMemo("MEMO_B", ["hall camera"], "From a title."),
           lockedMemo("MEMO_C", ["DOT"], "From a chat author."),
+          lockedMemo("MEMO_D", ["badge-holder"], "From a log header."),
         );
       });
       expect(report.errors).toEqual([]);
+    });
+
+    it("does not count a keyword that is only part of a longer word", () => {
+      // The open files say "Jawbreaker", "breakroom" and "memo", never "jaw", "break" or "mem" on their own.
+      const report = check((raw) => {
+        raw.files[2].unlockKeywords = ["JAW", "MEM"];
+        raw.files.push(lockedMemo("MEMO_02", ["BREAK", "PROJECT JAW"], "Nothing else to see."));
+      });
+      expect(report.errors).toHaveLength(2);
+      expect(report.errors[0]).toMatch(/file MEMO_01, unlockKeywords: none of its keywords \("JAW", "MEM"\)/);
+      expect(report.errors[1]).toMatch(/file MEMO_02, unlockKeywords: none of its keywords \("BREAK", "PROJECT JAW"\)/);
+    });
+
+    it("counts a keyword that sits next to punctuation, and one with punctuation in it", () => {
+      const report = check((raw) => {
+        const messages = raw.files[0].messages;
+        if (messages) messages[1].text = "Pull the (Project Jawbreaker) memo for Dr. Dot's desk, room B-12, at 2:06 PM.";
+        raw.files.push(
+          lockedMemo("MEMO_02", ["Dr. Dot"], "A name with a period in it."),
+          lockedMemo("MEMO_03", ["b 12"], "A hyphen typed as a space."),
+          lockedMemo("MEMO_04", ["2:06 PM"], "A time."),
+          lockedMemo("MEMO_05", ["#breakroom"], "The channel name."),
+          lockedMemo("MEMO_06", ["DOT"], "A name before an apostrophe."),
+        );
+      });
+      expect(report.errors).toEqual([]);
+    });
+
+    it("treats accented letters as part of a word", () => {
+      const report = check((raw) => {
+        const messages = raw.files[0].messages;
+        if (messages) messages[1].text = "Somebody pull the Project Jawbreaker memo from the caf\u00e9.";
+        raw.files.push(lockedMemo("MEMO_02", ["CAF"], "Not a whole word."));
+      });
+      expect(report.errors).toHaveLength(1);
+      expect(report.errors[0]).toMatch(/file MEMO_02, unlockKeywords: none of its keywords \("CAF"\)/);
     });
 
     it("does not count text hidden behind a redaction", () => {
@@ -364,7 +618,18 @@ describe("validateCase", () => {
       raw.solution.redactions.r1 = ["Lord Truffle", "Truffle"];
     });
     expect(report.errors).toEqual([
-      'Case "test-tin", solution.redactions, "r1": none of its answers ("Lord Truffle", "Truffle") appear as a token in the case, so players could never pick it from the evidence tray. Mark it somewhere, like [[Lord Truffle]].',
+      'Case "test-tin", solution.redactions, "r1": none of its answers ("Lord Truffle", "Truffle") appear as a token in a file, so players could never pick it from the evidence tray. Mark it in a file, like [[Lord Truffle]].',
+    ]);
+  });
+
+  it("9. does not count a token in the briefing, which never reaches the evidence tray", () => {
+    const report = check((raw) => {
+      raw.briefing = "A tin of toffee is gone. Ask [[Lord Truffle]].";
+      raw.solution.redactions.r1 = ["Lord Truffle"];
+    });
+    expect(report.errors).toEqual([
+      'Case "test-tin", solution.redactions, "r1": none of its answers ("Lord Truffle") appear as a token in a file, so players could never pick it from the evidence tray. Mark it in a file, like [[Lord Truffle]].',
+      `Case "test-tin", briefing: ${PLAIN_ONLY}`,
     ]);
   });
 

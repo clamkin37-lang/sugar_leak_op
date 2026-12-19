@@ -27,9 +27,9 @@ Order today (Chase's call): backend first, then git, Vercel and Supabase, then t
 - [x] Starter case 1 and case 2 as drafts
 - [x] `CONTENT_GUIDE.md`
 - [x] Leaderboard storage (Supabase), nickname cleaning
-- [x] Tests (428), plus full playthroughs of both cases through the engine and the route handlers
+- [x] Tests (489), plus full playthroughs of both cases through the engine and the route handlers
 - [x] Case 1 played end to end over real HTTP on a local production build
-- [ ] Independent review pass on the backend, fixes applied
+- [x] Independent review pass on the backend, fixes applied (19 confirmed findings, see "Decisions made")
 - [x] Score submit and leaderboard read checked against the live Supabase project (test row deleted afterward)
 - [x] Case 1 played end to end on https://sugar-leak-op.vercel.app
 
@@ -90,6 +90,20 @@ Order today (Chase's call): backend first, then git, Vercel and Supabase, then t
 - Test tooling: vitest and tsx (dev only).
 - The manual's bigger features are out for today: Sugar ID accounts, the 10,000 point score, proof slots, the notebook timeline, the comparison graph. The brief's time-plus-penalty leaderboard is what ships.
 
+From the backend review:
+
+- Nickname filter: two lists at the top of `src/lib/engine/nickname.ts`. The strongest swear word and a few rude compounds of the short words are caught anywhere in the name, so a rude word glued to another word no longer passes. The other short words still match only as a whole word, now with a plural "s" too, so Scunthorpe, Matsushita, Harshit and Slutsky still pass. It is still a light filter: creative spellings get through.
+- A flagged contradiction answers with `required`. `false` means a real but optional pair, so the UI can say so and the progress count stays put. For the tracker, count from `run.progress.contradictions`, not `run.contradictions.length`.
+- A run keeps at most 500 guess letters. Later guesses still score, they just add no letter, so the run token can never outgrow its limit.
+- `check-cases` is stricter. Markup in a plain field (briefing, titles, names, hints, unlock words, answers) is an error. An unlock word must appear as its own word in text players can reach. A redaction answer must be a token in a file, not the briefing. Every log row needs one cell per column.
+- `check-cases` loads the config and the schedule the same guarded way as the cases, so a JSON typo in either prints a plain message.
+- `/api/health`: `db.reachable` comes from a real read of the scores table (a missing table or a wrong address now reads false), a malformed `SUPABASE_URL` reads false instead of a 500, and `db.secretKey` is false when the key is the publishable or anon key.
+- Database calls give up after 4 seconds and are not retried by the client, so a dead database answers "try again" instead of hanging the board.
+- `supabase/schema.sql` now grants the tables to `service_role`, for projects that no longer do it by default. The live project already has the grants. Do not re-run the file for this.
+- Everything under `public/` is public, READMEs included. The photo shot list moved to `CONTENT_GUIDE.md` section 7, and `public/evidence/README.md` holds rules only.
+- Extra unlock words: `supply`, `lab supply` and `TIN 2` open the supply log, `badge` opens the badge log, `PB07` opens the mint ledger.
+- The playthrough test reads its case list from `content/cases/index.ts`, so a new case is tested as soon as it is listed there.
+
 ## Open questions
 
 - Ron, Case 1: the brief has Chef Mint giving his alibi at 1:05 PM, but "stayed in the lobby until 3:00 PM" cannot be said at 1:05. The draft keeps a 1:05 PM message and puts the alibi in a 3:05 PM message. Chef Mint is the culprit (the manual's version blames Penny). He ate the tray, signed the ledger out of habit, then tore out the page.
@@ -101,6 +115,11 @@ Order today (Chase's call): backend first, then git, Vercel and Supabase, then t
 - Chase: does Case 2 need its own time limit, or is 10:00 fine?
 - Chase: reference sites for the UI (design rules step 1). The three I picked (CourtListener, DocumentCloud, Lichess) block automated browsers, so no reference screenshots exist. Sizing was taken from the published stylesheets of Bootstrap 3, GOV.UK and Wikipedia's Codex tokens instead. Send a URL or screenshots to compare against.
 - Design conflict to settle before M4: the design rules ban themes, monospace and retro effects, but the brief's M4 asks for CCTV grain, scanlines and a mono timestamp. Proposal: keep the site plain and confine the CCTV treatment to the photo frame itself.
+
+## Demo day
+
+- The nickname filter is light. If a rude name reaches the board, delete its row in Supabase (Table Editor, `scores`). Someone should have that tab open during the pitch.
+- The live site keeps serving the old `public/evidence/README.md` (it names the 2:18 PM clue) until the next deploy.
 
 ## Housekeeping before the day ends
 

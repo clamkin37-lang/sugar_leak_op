@@ -33,7 +33,9 @@ Markup works in:
 - Log: every cell in the rows
 - Memo: body
 
-Markup does **not** work in: titles, timestamps, chat author names, the chat channel, the camera name, log column names, or the briefing. Type plain text there.
+Markup does **not** work anywhere else. That means: the briefing, titles, timestamps, watermarks, chat author names and times, the chat channel, the camera name, the voicemail length, log column names, unlock words, hints, the accusation questions and their options, the solution's notes and explanation, and the closing line. Type plain text there.
+
+`npm run check-cases` reports `[[ ]]`, `{{ }}` or `[REDACTED]` in any of those as an error, because players would see the brackets. A word in the briefing cannot be collected as a token, so a redaction answer has to be a `[[token]]` in a file.
 
 ## 3. Google Doc templates
 
@@ -104,14 +106,17 @@ TRANSCRIPT:
 You were warned. [LOUD CRUNCHING SOUND] Stay away from the [STATIC]
 ```
 
-Log (use | between cells, same number of cells in every row):
+Log (use | between cells). Every row needs exactly one cell per column, no more and no fewer. For an empty cell, leave the space between two bars blank:
 
 ```
 COLUMNS: Time | Name | Item
 ROWS:
 9:40 PM | [[Dr. Sherbet]] | [[green sour powder]], 2 jars
 10:12 PM | [REDACTED:r2] | East Vault control room
+10:30 PM | Night clerk |
 ```
+
+`npm run check-cases` reports a row with too few or too many cells as an error. It names the file and the row.
 
 Memo:
 
@@ -148,6 +153,8 @@ EXPLANATION: One or two sentences on what really happened.
 CLOSING LINE: One line the player sees after solving.
 ```
 
+Required or optional: every required contradiction must be flagged before the accusation opens. An optional one is a real clash the case does not need. It is accepted with no penalty, the player is told the case does not turn on it, and it does not count toward opening the accusation.
+
 ## 4. How the doc becomes JSON (for Chase)
 
 | Doc line | JSON field |
@@ -172,6 +179,7 @@ Notes:
 
 - `image` and `audio` start with `/evidence/`. The file `public/evidence/cctv-hall-01.jpg` is written `"/evidence/cctv-hall-01.jpg"`.
 - A new line inside a body or transcript is `\n`. A quote mark inside text is `\"`.
+- A log row is a list with one text per column, like `["10:30 PM", "Night clerk", ""]`. An empty cell is `""`. Never drop a cell.
 - Leave out optional fields you do not need (`timeLimitSec`, `watermark`, `audio`, `note`, `explanation`, `closing`). Do not write them as empty strings.
 - Spelling of field names is checked. A typo like `unlockKeyword` is an error.
 
@@ -234,8 +242,12 @@ A complete tiny case:
 Check every case before it ships:
 
 - [ ] Every locked file has at least one unlock word, and that word appears in a file players can already read. A locked file cannot hold the only clue that opens it.
+- [ ] That unlock word is written out as its own word. `LEDGER` does not count if the files only say `ledgers`, and `PEPPER` does not count inside `peppermint`.
 - [ ] Unlock words are typed whole. `SOUR_DUST`, `sour dust` and `Sour-Dust` all count as the same. `sour` alone does not.
-- [ ] Every redaction answer appears as a `[[token]]` in a different file.
+- [ ] Each locked file also lists the near misses a player will try: the short form (`badge` as well as `badge log`) and the form with no dash or space (`PB07` as well as `PB-07`). Extra unlock words cost nothing.
+- [ ] Every redaction answer appears as a `[[token]]` in a different file. The briefing does not count.
+- [ ] Every log row has exactly one cell per column.
+- [ ] No markup in the briefing, titles, names or any other plain field (the full list is in section 2).
 - [ ] Every `[REDACTED:id]` has an answer in the solution, and every claim id in a contradiction exists in a file.
 - [ ] Every accusation answer can be proven from the files, and matches one of its options exactly.
 - [ ] No clue depends on a sound or on tiny details in a photo. If it matters, it is written in the caption or transcript.
@@ -268,6 +280,7 @@ npm run check-cases
 
    Dates are `YYYY-MM-DD`, New York time. Tier names are `quick`, `chewy` and `hard`.
 4. Run `npm run check-cases`.
+5. Run `npm test`. It plays every case in that list from start to finish, using only what a player can see.
 
 ## 7. Photos and sounds (for Nyla)
 
@@ -275,9 +288,21 @@ npm run check-cases
 
 - Folder: `public/evidence/`
 - Format: JPG, 1280 by 720 pixels (16:9, landscape), under 300 KB.
-- Names: lowercase with dashes, like `cctv-hall-01.jpg`. The name must match the case file's `image` field. Ask Chase or look at the table in `public/evidence/README.md`.
+- Names: lowercase with dashes, like `cctv-hall-01.jpg`. The name must match the case file's `image` field. Use the names in the shot list below.
 - Real photos only. No AI images.
 - Do not add grain, a timestamp or a REC dot. The game adds those itself.
+- The photo must match its caption. Read the caption in the case file first. Do not show anything the caption says is not there, and do not leave out anything it says is there.
+
+Shot list. One row per CCTV file in `content/cases/*.json`. If a caption changes, update its row.
+
+| Photo file | Case | Case file | The photo must show |
+|---|---|---|---|
+| `cctv-hall-01.jpg` | The Missing Mint Ledger | `CCTV_HALL_01` | 2:18 PM. Chef Mint walks out of the breakroom into the hall, facing the camera, in a chef coat with a name on it. A frosting spatula with green flecks in the right hand. A folded sheet of paper in the coat pocket. No tray and no tin. |
+| `cam-04-dock-1148.jpg` | The Sugarworks Vault Cover-Up | `CAM_04_DOCK_1148` | 11:48 PM. One person in a long coat, face turned away from the camera, pushes a cart out of the loading dock. Two boxes under a tablecloth on the cart. A tin on its side on the lower shelf, lid off. A trail of green powder from the cart back to the dock door. |
+
+Writing on the cart, the boxes and the tin does not have to be readable. The caption says what it reads.
+
+This list lives here and not in `public/evidence/`, because everything in that folder can be opened by anyone on the site, before a case even starts. Never write what a photo shows in a file in that folder.
 
 ### Sounds
 

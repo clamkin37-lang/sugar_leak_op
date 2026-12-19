@@ -30,6 +30,10 @@ export type ContentReport = { ok: boolean; errors: string[]; warnings: string[];
 const CONFIG_NAME = "Config (content/config.json)";
 const SCHEDULE_NAME = "Schedule (content/schedule.json)";
 const EM_DASH = "\u2014";
+/** Markup typed where it does not work. Tags like [STATIC] are left alone: they read fine as typed. */
+const STRAY_MARKUP = /\[\[|\]\]|\{\{|\}\}|\[REDACTED/;
+/** A letter or a digit, in any alphabet. */
+const WORD_CHAR = /[\p{L}\p{N}]/u;
 
 // ---------------------------------------------------------------------------
 // Small helpers
@@ -199,6 +203,44 @@ function readableText(file: CaseFile): string[] {
   return out.map(normalizeKeyword).filter((piece) => piece !== "");
 }
 
+/**
+ * True when the keyword is written in the text as whole words. Search unlocks
+ * only on the exact keyword, so "pepper" inside "peppermint" does not count.
+ * Both sides must already be normalized with normalizeKeyword.
+ */
+function isWrittenIn(text: string, keyword: string): boolean {
+  if (keyword === "") return false;
+  for (let at = text.indexOf(keyword); at !== -1; at = text.indexOf(keyword, at + 1)) {
+    const before = text.charAt(at - 1);
+    const after = text.charAt(at + keyword.length);
+    if (!WORD_CHAR.test(before) && !WORD_CHAR.test(after)) return true;
+  }
+  return false;
+}
+
+/**
+ * True for the fields that go through the markup parser: the same list as
+ * richTextsOf in public.ts. Every other string reaches players exactly as typed.
+ */
+function isMarkupField(data: CaseData, path: Path): boolean {
+  const [top, fileIndex, key, , inner] = path;
+  if (top !== "files" || typeof fileIndex !== "number") return false;
+  switch (data.files[fileIndex].type) {
+    case "email":
+      return key === "from" || key === "to" || key === "subject" || key === "body";
+    case "chat":
+      return key === "messages" && inner === "text";
+    case "cctv":
+      return key === "caption";
+    case "voicemail":
+      return key === "from" || key === "to" || key === "transcript";
+    case "log":
+      return key === "rows";
+    case "memo":
+      return key === "body";
+  }
+}
+
 function collectStrings(value: unknown, path: PropertyKey[], out: { path: PropertyKey[]; text: string }[]): void {
   if (typeof value === "string") out.push({ path, text: value });
   else if (Array.isArray(value)) value.forEach((item, i) => collectStrings(item, [...path, i], out));
@@ -256,15 +298,16 @@ function checkCase(raw: unknown, config: GameConfig, fallbackName: string): Case
   for (const field of fields) {
     for (const issue of field.issues) errors.push(`${inFile(field.file, field.where)}: ${issue.message}`);
   }
-  const briefing = parseMarkup(data.briefing);
-  const briefingFound = summarizeMarkup(briefing.segments);
-  for (const issue of briefing.issues) errors.push(`${name}, briefing: ${issue.message}`);
-  // The briefing is shown before the run starts, so nothing in it can be checked or flagged.
-  for (const claim of briefingFound.claims) {
-    errors.push(`${name}, briefing: claim "${claim.id}" cannot go in the briefing. Move it into a file.`);
-  }
-  for (const id of new Set(briefingFound.redactions)) {
-    errors.push(`${name}, briefing: redaction "${id}" cannot go in the briefing. Move it into a file.`);
+  // 4b. A log is drawn as a table, so every row needs one cell under each column.
+  for (const file of data.files) {
+    if (file.type !== "log") continue;
+    const columns = file.columns.length;
+    file.rows.forEach((row, r) => {
+      if (row.length === columns) return;
+      errors.push(
+        `${inFile(file, `row ${r + 1}`)}: this row has ${row.length === 1 ? "1 cell" : `${row.length} cells`}, but the log has ${columns === 1 ? "1 column" : `${columns} columns`}. Give every row one cell per column. Use "" for an empty cell.`,
+      );
+    });
   }
 
   // 5. Claim ids are unique across the case.
@@ -325,7 +368,8 @@ function checkCase(raw: unknown, config: GameConfig, fallbackName: string): Case
   });
 
   // 8. Locked files can be unlocked from text players can actually reach.
-  const reachable = [normalizeKeyword(toPlainText(briefing.segments))];
+  // The briefing is shown as plain text, exactly as typed.
+  const reachable = [normalizeKeyword(data.briefing)];
   let waiting: CaseFile[] = [];
   for (const file of data.files) {
     if (!file.locked) {
@@ -348,7 +392,7 @@ function checkCase(raw: unknown, config: GameConfig, fallbackName: string): Case
     for (const file of waiting) {
       const found = file.unlockKeywords
         .map(normalizeKeyword)
-        .some((keyword) => keyword !== "" && reachable.some((piece) => piece.includes(keyword)));
+        .some((keyword) => reachable.some((piece) => isWrittenIn(piece, keyword)));
       if (found) {
         reachable.push(...readableText(file));
         opened = true;
@@ -360,17 +404,18 @@ function checkCase(raw: unknown, config: GameConfig, fallbackName: string): Case
   }
   for (const file of waiting) {
     errors.push(
-      `${inFile(file, "unlockKeywords")}: none of its keywords (${quoteList(file.unlockKeywords)}) appear in text players can reach, so this file can never be unlocked. Put one of them in the briefing or in a file players can open.`,
+      `${inFile(file, "unlockKeywords")}: none of its keywords (${quoteList(file.unlockKeywords)}) appear in text players can reach, so this file can never be unlocked. Put one of them in the briefing or in a file players can open. A keyword has to be written out whole, not as part of a longer word.`,
     );
   }
 
   // 9. Every redaction can be answered with a token from the evidence tray.
-  const tokens = new Set(briefingFound.tokens.map(normalizeAnswer));
+  // Only tokens in files count. The briefing is plain text, so nothing in it can be collected.
+  const tokens = new Set<string>();
   for (const field of fields) for (const token of field.found.tokens) tokens.add(normalizeAnswer(token));
   for (const [id, answers] of Object.entries(solution.redactions)) {
     if (!answers.some((answer) => tokens.has(normalizeAnswer(answer)))) {
       errors.push(
-        `${name}, solution.redactions, "${id}": none of its answers (${quoteList(answers)}) appear as a token in the case, so players could never pick it from the evidence tray. Mark it somewhere, like [[${answers[0]}]].`,
+        `${name}, solution.redactions, "${id}": none of its answers (${quoteList(answers)}) appear as a token in a file, so players could never pick it from the evidence tray. Mark it in a file, like [[${answers[0]}]].`,
       );
     }
   }
@@ -391,10 +436,20 @@ function checkCase(raw: unknown, config: GameConfig, fallbackName: string): Case
     }
   }
 
-  // 11. Em dashes are banned everywhere in the content.
+  // 11. Every piece of text: markup only where it works, and no em dashes anywhere.
   const strings: { path: PropertyKey[]; text: string }[] = [];
   collectStrings(data, [], strings);
   for (const { path, text } of strings) {
+    // The briefing, titles, names, hints and answers are shown as typed, brackets and all.
+    if (!isMarkupField(data, path) && STRAY_MARKUP.test(text)) {
+      errors.push(
+        sentence(
+          name,
+          describePath(data, path),
+          "markup does not work in this field. Type plain text here, with no [[ ]], {{ }} or [REDACTED].",
+        ),
+      );
+    }
     if (text.includes(EM_DASH)) {
       errors.push(
         sentence(name, describePath(data, path), "there is an em dash (the long dash) here. Use a period, comma or colon instead."),

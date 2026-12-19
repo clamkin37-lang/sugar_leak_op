@@ -11,6 +11,7 @@ import {
   buildSolution,
   canReveal,
   limitSecFor,
+  MAX_GUESSES,
   newRun,
   openFiles,
   revealedRedactions,
@@ -405,6 +406,7 @@ describe("applyContradiction", () => {
     const res = ok(applyContradiction(theCase, config, start(), "c1", "c2", T0));
     expect(res.result).toBe("correct");
     expect(res.claims).toEqual(["c1", "c2"]);
+    expect(res.required).toBe(true);
     expect(res.addedPenaltySec).toBe(0);
     expect(res.state.contradictions).toEqual(["c1|c2"]);
     expect(res.state.guesses).toBe("R");
@@ -430,6 +432,42 @@ describe("applyContradiction", () => {
     expect(res.result).toBe("correct");
     expect(res.state.contradictions).toEqual(["c3|c5"]);
     expect(res.state.guesses).toBe("R");
+  });
+
+  it("says whether a right pair was required, so an optional one does not look like a stuck counter", () => {
+    const opened = applySearch(theCase, start(), "jawbreaker").state;
+    const before = viewRun(theCase, config, opened, T0).progress.contradictions;
+
+    const optional = ok(applyContradiction(theCase, config, opened, "c3", "c5", T0));
+    expect(optional).toMatchObject({ result: "correct", required: false, addedPenaltySec: 0 });
+    // The pair is recorded, but the count toward the accusation does not move.
+    expect(viewRun(theCase, config, optional.state, T0).progress.contradictions).toEqual(before);
+    expect(viewRun(theCase, config, optional.state, T0).canAccuse).toBe(false);
+
+    const needed = ok(applyContradiction(theCase, config, optional.state, "c2", "c4", T0));
+    expect(needed).toMatchObject({ result: "correct", required: true });
+    expect(viewRun(theCase, config, needed.state, T0).progress.contradictions.found).toBe(before.found + 1);
+
+    // Flagging either pair again repeats the same answer.
+    expect(ok(applyContradiction(theCase, config, needed.state, "c5", "c3", T0))).toMatchObject({
+      result: "already",
+      required: false,
+    });
+    expect(ok(applyContradiction(theCase, config, needed.state, "c4", "c2", T0))).toMatchObject({
+      result: "already",
+      required: true,
+    });
+  });
+
+  it("leaves required out for a wrong pair and for a flagged pair the answer key no longer lists", () => {
+    const opened = applySearch(theCase, start(), "jawbreaker").state;
+    expect(ok(applyContradiction(theCase, config, opened, "c1", "c3", T0))).not.toHaveProperty("required");
+
+    // A run token can outlive an edit to the case file.
+    const stale: RunState = { ...opened, contradictions: ["c1|c3"] };
+    const again = ok(applyContradiction(theCase, config, stale, "c1", "c3", T0));
+    expect(again.result).toBe("already");
+    expect(again).not.toHaveProperty("required");
   });
 
   it("adds the penalty and a W for a pair that does not contradict", () => {
@@ -464,6 +502,22 @@ describe("applyContradiction", () => {
       expect(again.addedPenaltySec).toBe(0);
       expect(again.state).toEqual(flagged);
     }
+  });
+
+  it("keeps scoring past the guess cap without adding more guess letters", () => {
+    let state = applySearch(theCase, start(), "jawbreaker").state;
+    for (let miss = 0; miss < MAX_GUESSES + 5; miss += 1) {
+      state = ok(applyContradiction(theCase, config, state, "c1", "c3", T0)).state;
+    }
+    expect(state.guesses).toBe("W".repeat(MAX_GUESSES));
+    // Every wrong flag was still charged.
+    expect(state.penaltySec).toBe((MAX_GUESSES + 5) * 30);
+
+    // A right guess at the cap still counts. It just adds no letter.
+    const right = ok(applyContradiction(theCase, config, state, "c1", "c2", T0));
+    expect(right.result).toBe("correct");
+    expect(right.state.contradictions).toEqual(["c1|c2"]);
+    expect(right.state.guesses).toHaveLength(MAX_GUESSES);
   });
 
   it("refuses the same claim twice", () => {

@@ -13,7 +13,7 @@ import { GET as leaderboardRoute } from "@/app/api/leaderboard/route";
 import { POST as startRoute } from "@/app/api/run/start/route";
 import { POST as scoreRoute } from "@/app/api/score/route";
 import { GET as todayRoute } from "@/app/api/today/route";
-import { buildSolution, limitSecFor } from "@/lib/engine/game";
+import { buildSolution, limitSecFor, MAX_GUESSES } from "@/lib/engine/game";
 import { parseMarkup, summarizeMarkup } from "@/lib/engine/markup";
 import { pairKey } from "@/lib/engine/normalize";
 import { richTextsOf } from "@/lib/engine/public";
@@ -426,6 +426,7 @@ describe("POST /api/case/[id]/contradiction", () => {
 
     const wrong = await read<ContradictionResponse>(await flagRoute(post({ token, a: x, b: y }), ctx(mint.id)));
     expect(wrong.result).toBe("wrong");
+    expect(wrong).not.toHaveProperty("required");
     expect(wrong.addedPenaltySec).toBe(config.penalties.contradiction);
     expect(wrong.run.contradictions).toEqual([]);
 
@@ -434,11 +435,36 @@ describe("POST /api/case/[id]/contradiction", () => {
       await flagRoute(post({ token: wrong.token, a: b, b: a }), ctx(mint.id)),
     );
     expect(right.result).toBe("correct");
+    expect(right.required).toBe(mint.solution.contradictions[0].required);
     expect(pairKey(...right.claims)).toBe(pairKey(a, b));
     expect(right.addedPenaltySec).toBe(0);
     expect(right.run.penaltySec).toBe(config.penalties.contradiction);
     expect(right.run.contradictions).toHaveLength(1);
     expect(right.run.guesses).toBe("WR");
+  });
+
+  const optionalPair = vault.solution.contradictions.find((entry) => !entry.required);
+  const requiredPair = vault.solution.contradictions.find((entry) => entry.required);
+
+  // Skipped only if the chewy case stops having one pair of each kind.
+  it.runIf(optionalPair && requiredPair)("says when a right pair is optional, and leaves the count alone", async () => {
+    const flag = async (token: string, claims: readonly [string, string] | undefined) =>
+      read<ContradictionResponse>(await flagRoute(post({ token, a: claims?.[0], b: claims?.[1] }), ctx(vault.id)));
+    const token = await unlockAll(vault, (await start("chewy")).token);
+
+    const extra = await flag(token, optionalPair?.claims);
+    expect(extra).toMatchObject({ result: "correct", required: false, addedPenaltySec: 0 });
+    // The pair is on record, but it does not count toward opening the accusation.
+    expect(extra.run.contradictions).toHaveLength(1);
+    expect(extra.run.progress.contradictions.found).toBe(0);
+    expect(extra.run.canAccuse).toBe(false);
+
+    const needed = await flag(extra.token, requiredPair?.claims);
+    expect(needed).toMatchObject({ result: "correct", required: true });
+    expect(needed.run.progress.contradictions.found).toBe(1);
+
+    const again = await flag(needed.token, optionalPair?.claims);
+    expect(again).toMatchObject({ result: "already", required: false, addedPenaltySec: 0 });
   });
 
   it("answers 400 for bad input", async () => {
@@ -616,6 +642,24 @@ describe("run tokens", () => {
     const response = await hintRoute(post("{ token: "), ctx(mint.id));
     expect((await readError(response, 400)).code).toBe("bad_request");
   });
+
+  it("stays good after more scored guesses than a token keeps letters for", async () => {
+    let token = await unlockAll(mint, (await start("quick")).token);
+    const [x, y] = decoyPair(mint);
+    for (let miss = 0; miss < MAX_GUESSES + 2; miss += 1) {
+      const body = await read<ContradictionResponse>(await flagRoute(post({ token, a: x, b: y }), ctx(mint.id)));
+      token = body.token;
+    }
+
+    // The token from the last guess still opens the run, with every penalty counted.
+    const resumed = await read<CaseResponse>(
+      await caseRoute(get(`/api/case/${mint.id}`, { "x-run-token": token }), ctx(mint.id)),
+    );
+    expect(resumed.run.guesses).toBe("W".repeat(MAX_GUESSES));
+    expect(resumed.run.penaltySec).toBe((MAX_GUESSES + 2) * config.penalties.contradiction);
+    const revealed = await revealRoute(post({ token }), ctx(mint.id));
+    expect(revealed.status).toBe(200);
+  });
 });
 
 describe("POST /api/score", () => {
@@ -704,6 +748,25 @@ describe("POST /api/score", () => {
     expect((await readError(await submit(solved, "!", "x"), 400)).code).toBe("bad_nickname");
   });
 
+  it("keeps a rude nickname off the board, also when it is glued to another word", async () => {
+    configureDb();
+    const token = await solvedToken();
+    const device = "5e4d3c2b-1a0f-4e9d-8c7b-6a5f4e3d2c1b";
+
+    for (const nickname of ["fuckthis", "FUCKTHIS", "shitface", "xXdickheadXx", "f u c k off", "sluts"]) {
+      const error = await readError(await submit(token, nickname, device), 400);
+      expect(error).toEqual({ code: "bad_nickname", message: "Pick a different name." });
+    }
+    const board = await read<LeaderboardResponse>(
+      await leaderboardRoute(get(`/api/leaderboard?tier=quick&deviceId=${device}`)),
+    );
+    expect(board.you).toBeNull();
+
+    // A real name that only happens to hold one of those words still gets on.
+    const saved = await read<ScoreResponse>(await submit(token, "Matsushita", device));
+    expect(saved.entry.nickname).toBe("Matsushita");
+  });
+
   it("refuses a run that was solved after the melt", async () => {
     configureDb();
     const started = await start("quick");
@@ -777,7 +840,7 @@ describe("GET /api/health", () => {
     const body = await read<Record<string, unknown>>(await healthRoute());
     expect(body).toEqual({
       ok: true,
-      db: { configured: false, reachable: null },
+      db: { configured: false, reachable: null, secretKey: null },
       sessionSecret: true,
       cases: getCases().length,
     });

@@ -86,20 +86,78 @@ describe("cleanNickname blocklist", () => {
     }
   });
 
-  it("blocks longer words anywhere in the name", () => {
-    for (const name of ["xXbitchXx", "superbitch99", "bigasshole", "motherfucker", "the_fuckers", "fuckyou2"]) {
+  it("blocks the strongest words anywhere in the name", () => {
+    const names = [
+      "xXbitchXx",
+      "superbitch99",
+      "bigasshole",
+      "motherfucker",
+      "the_fuckers",
+      "fuckyou2",
+      "fuckthis",
+      "FUCKTHIS",
+      "fuckoff",
+      "fucks",
+      "fuckme",
+      "fuckjudges",
+      "ohfuck",
+      "what the fuckk",
+    ];
+    for (const name of names) {
       expect(cleanNickname(name)).toEqual(blocked);
     }
   });
 
-  it("blocks longer words spread across separators", () => {
-    for (const name of ["b i t c h", "b_i_t_c_h", "bit-ch", "ass hole", "fuck you"]) {
+  it("blocks rude compounds of the short words", () => {
+    const names = [
+      "shitface",
+      "SHITFACE",
+      "ShitFace",
+      "shithead",
+      "shithole",
+      "shitshow",
+      "bullshit",
+      "dipshit",
+      "holyshit",
+      "dickhead",
+      "cuntface",
+      "xXshitheadXx",
+      "bullshit2026",
+      "total_bullshit",
+    ];
+    for (const name of names) {
+      expect(cleanNickname(name)).toEqual(blocked);
+    }
+  });
+
+  it("blocks those words spread across separators", () => {
+    const names = [
+      "b i t c h",
+      "b_i_t_c_h",
+      "bit-ch",
+      "ass hole",
+      "fuck you",
+      "f u c k off",
+      "f_u_c_k_this",
+      "fu-ck-it",
+      "shit head",
+      "s h i t face",
+      "bull-shit",
+    ];
+    for (const name of names) {
       expect(cleanNickname(name)).toEqual(blocked);
     }
   });
 
   it("blocks short words as a whole word", () => {
     for (const name of ["big ass", "ass_man", "kiss my ass", "holy-shit", "FuckThis", "BigAss", "oh fuck", "fuck 2026"]) {
+      expect(cleanNickname(name)).toEqual(blocked);
+    }
+  });
+
+  it("blocks plurals and a few longer words as a whole word", () => {
+    const names = ["sluts", "Nazis", "shits", "cunts", "dicks", "asshat", "asshats", "shitty", "big sluts", "The_Nazis", "sluts99"];
+    for (const name of names) {
       expect(cleanNickname(name)).toEqual(blocked);
     }
   });
@@ -146,6 +204,34 @@ describe("cleanNickname blocklist", () => {
       "Passion Fruit",
       "Shiitake",
       "Glass Candy",
+    ];
+    for (const name of fine) {
+      expect(cleanNickname(name)).toEqual(ok(name));
+    }
+  });
+
+  it("lets real names through that hold a rude word inside them or across a space", () => {
+    const fine = [
+      "Yamashita",
+      "Kinoshita",
+      "Ishita",
+      "Akshita",
+      "Harshit",
+      "Dikshit",
+      "Harshit Tyagi",
+      "Rakshit Shetty",
+      "Slutsky",
+      "Nazish",
+      "Nazir",
+      "Class Hat",
+      "Charles Luther",
+      "Miles Lutz",
+      "Cockburn",
+      "Dickinson",
+      "Pumpkin Spice",
+      "Torpedo",
+      "Glass Slipper",
+      "Bass Solos",
     ];
     for (const name of fine) {
       expect(cleanNickname(name)).toEqual(ok(name));

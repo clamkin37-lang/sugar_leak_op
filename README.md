@@ -70,7 +70,7 @@ Other commands:
 | `npm run typecheck` | Type-checks the code |
 | `npm run build` | Checks the cases, then builds for production |
 
-`/api/health` reports whether the database and the session secret are set up. It never shows their values.
+`/api/health` reports whether the database and the session secret are set up. It never shows their values. `db.reachable` is true only when a real read of the scores table works. `db.secretKey` is false when `SUPABASE_SECRET_KEY` holds the publishable or anon key, which can never save a score.
 
 ## Add a case
 
@@ -83,7 +83,7 @@ Cases are JSON files in `content/cases/`. `CONTENT_GUIDE.md` has the full format
 
 Tier names, time limits, penalties and rank badges live in `content/config.json`.
 
-Photos go in `public/evidence/` and sounds in `public/sfx/`. Each folder has a README with the exact filenames and sizes.
+Photos go in `public/evidence/` and sounds in `public/sfx/`. Each folder has a README with the rules and sizes. The list of photos, and what each one must show, is in `CONTENT_GUIDE.md` (section 7), because everything under `public/` can be opened by anyone on the site.
 
 ## Project layout
 

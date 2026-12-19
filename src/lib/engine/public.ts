@@ -7,7 +7,11 @@ import type { Inline, PublicFile, Rich, Segment } from "./types";
  * Unlock keywords and redaction answers never pass through here.
  */
 
-/** Every markup-enabled text in a file, with a plain label for error messages. */
+/**
+ * Every markup-enabled text in a file, with a plain label for error messages.
+ * Every other string in a file is sent as typed. The validator's isMarkupField
+ * lists the same fields, and a test in validate.test.ts fails if the two drift.
+ */
 export function richTextsOf(file: CaseFile): { where: string; text: string }[] {
   switch (file.type) {
     case "email":

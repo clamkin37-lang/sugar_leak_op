@@ -75,12 +75,23 @@ function copyState(state: RunState): RunState {
   };
 }
 
+/**
+ * The most guess letters a run keeps. The signed token refuses a longer
+ * string, so past this point a guess still scores (progress and penalties
+ * apply) but adds no letter. Only someone hammering guesses gets here.
+ */
+export const MAX_GUESSES = 500;
+
+function addGuess(guesses: string, letter: "R" | "W"): string {
+  return guesses.length < MAX_GUESSES ? `${guesses}${letter}` : guesses;
+}
+
 function withRightGuess(state: RunState): RunState {
-  return { ...copyState(state), guesses: `${state.guesses}R` };
+  return { ...copyState(state), guesses: addGuess(state.guesses, "R") };
 }
 
 function withWrongGuess(state: RunState, penaltySec: number): RunState {
-  return { ...copyState(state), guesses: `${state.guesses}W`, penaltySec: state.penaltySec + penaltySec };
+  return { ...copyState(state), guesses: addGuess(state.guesses, "W"), penaltySec: state.penaltySec + penaltySec };
 }
 
 /** Accepted answers for a redaction. Own keys only, so an id like "constructor" finds nothing. */
@@ -300,7 +311,18 @@ export function applyContradiction(
   b: string,
   _now: number,
 ):
-  | { ok: true; state: RunState; result: GuessResult; claims: [string, string]; addedPenaltySec: number }
+  | {
+      ok: true;
+      state: RunState;
+      result: GuessResult;
+      claims: [string, string];
+      /**
+       * Set when the result is "correct" or "already". False for a real
+       * contradiction the case does not need, which leaves the progress count as it was.
+       */
+      required?: boolean;
+      addedPenaltySec: number;
+    }
   | EngineError {
   if (state.solvedAt !== null) return fail("solved", CASE_CLOSED);
   if (a === b) return fail("same_claim", "Pick two different statements.");
@@ -312,14 +334,16 @@ export function applyContradiction(
   }
   const key = pairKey(a, b);
   const claims = splitPairKey(key);
+  const entry = c.solution.contradictions.find((item) => pairKey(item.claims[0], item.claims[1]) === key);
   if (state.contradictions.includes(key)) {
-    return { ok: true, state: copyState(state), result: "already", claims, addedPenaltySec: 0 };
+    // Only says so about a pair the player has already flagged, so nothing new is given away.
+    const required = entry ? { required: entry.required } : {};
+    return { ok: true, state: copyState(state), result: "already", claims, ...required, addedPenaltySec: 0 };
   }
-  const isReal = c.solution.contradictions.some((entry) => pairKey(entry.claims[0], entry.claims[1]) === key);
-  if (isReal) {
+  if (entry) {
     const next = withRightGuess(state);
     next.contradictions.push(key);
-    return { ok: true, state: next, result: "correct", claims, addedPenaltySec: 0 };
+    return { ok: true, state: next, result: "correct", claims, required: entry.required, addedPenaltySec: 0 };
   }
   const added = config.penalties.contradiction;
   return { ok: true, state: withWrongGuess(state, added), result: "wrong", claims, addedPenaltySec: added };

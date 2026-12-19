@@ -1,6 +1,7 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
+import { MAX_GUESSES } from "@/lib/engine/game";
 import type { RunState } from "@/lib/engine/types";
 import { sessionSecret } from "./env";
 
@@ -32,7 +33,8 @@ export const runStateSchema = z.strictObject({
   redactions: idList,
   contradictions: idList,
   hints: z.number().int().min(0).max(3),
-  guesses: z.string().max(500).regex(/^[RW]*$/),
+  // The engine stops adding letters at the same cap, so a long run never outgrows its token.
+  guesses: z.string().max(MAX_GUESSES).regex(/^[RW]*$/),
   solvedAt: timeMs.nullable(),
 });
 

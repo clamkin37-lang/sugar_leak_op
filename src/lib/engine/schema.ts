@@ -74,6 +74,8 @@ export const logFileSchema = z.strictObject({
   ...fileBase,
   type: z.literal("log"),
   columns: z.array(text).min(1, "A log needs at least one column"),
+  // One cell per column. That is checked in validate.ts, not here: a short row should fail
+  // check-cases with a plain message, not make the server drop the whole case.
   rows: z.array(z.array(z.string())).min(1, "A log needs at least one row"),
 });
 

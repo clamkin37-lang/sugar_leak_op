@@ -1,8 +1,6 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import rawConfig from "../content/config.json";
-import rawSchedule from "../content/schedule.json";
 import type { CaseData } from "../src/lib/engine/schema";
 import { validateContent } from "../src/lib/engine/validate";
 
@@ -15,6 +13,7 @@ import { validateContent } from "../src/lib/engine/validate";
  */
 
 const PUBLIC_DIR = fileURLToPath(new URL("../public", import.meta.url));
+const CONTENT_DIR = fileURLToPath(new URL("../content", import.meta.url));
 
 /** Photos and audio that have not arrived yet. The game shows a placeholder for them. */
 function missingAssets(data: CaseData): string[] {
@@ -46,28 +45,66 @@ function count(n: number, word: string): string {
   return `${n} ${word}${n === 1 ? "" : "s"}`;
 }
 
-async function loadCases(): Promise<unknown[] | null> {
+type RawContent = { rawCases: unknown[]; rawConfig: unknown; rawSchedule: unknown };
+
+/** The one line of a load error that names the file and the spot in it. */
+function loadErrorLine(error: unknown): string {
+  const message = error instanceof Error ? error.message : String(error);
+  // For some files the loader puts a "Transform failed with 1 error:" line above the useful one.
+  const lines = message
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line !== "" && !line.startsWith("Transform failed"));
+  return lines[0] ?? "no details given";
+}
+
+/** A JSON syntax error with its line and column. Older Node versions only give a character position. */
+function jsonErrorWithPlace(text: string, error: unknown): string {
+  const message = error instanceof Error ? error.message : String(error);
+  const position = /position (\d+)/.exec(message);
+  if (/line \d+ column \d+/.test(message) || !position) return message;
+  const before = text.slice(0, Number(position[1]));
+  return `${message} (line ${before.split("\n").length} column ${before.length - before.lastIndexOf("\n")})`;
+}
+
+/** Reads one JSON file in content/. A missing file or a typo in it throws an error that names the file. */
+function readContentJson(name: string): unknown {
+  const path = join(CONTENT_DIR, name);
+  if (!existsSync(path)) throw new Error(`content/${name} is missing.`);
+  const text = readFileSync(path, "utf8");
   try {
-    // Loaded here, not at the top, so a broken JSON file gets a plain message instead of a stack trace.
-    const { rawCases } = await import("../content/cases/index");
-    return rawCases;
+    return JSON.parse(text);
   } catch (error) {
-    console.log("\nERROR    Could not load the case files listed in content/cases/index.ts.");
+    throw new Error(`content/${name}: ${jsonErrorWithPlace(text, error)}`);
+  }
+}
+
+async function loadContent(): Promise<RawContent | null> {
+  try {
+    // All three are loaded here, not imported at the top of the file, so a broken
+    // JSON file gets a plain message instead of a stack trace.
+    const rawConfig = readContentJson("config.json");
+    const rawSchedule = readContentJson("schedule.json");
+    const { rawCases } = await import("../content/cases/index");
+    return { rawCases, rawConfig, rawSchedule };
+  } catch (error) {
+    console.log("\nERROR    Could not load the content files.");
+    console.log("         These are content/config.json, content/schedule.json and the cases listed in content/cases/index.ts.");
     console.log("         A file is missing, or one is not valid JSON (look for a missing or extra comma, quote or bracket).");
-    const details = error instanceof Error ? error.message : String(error);
-    console.log(`         Details: ${details.split("\n")[0]}`);
+    console.log(`         Details: ${loadErrorLine(error)}`);
     return null;
   }
 }
 
 async function main(): Promise<void> {
   console.log("check-cases: checking content/");
-  const rawCases = await loadCases();
-  if (rawCases === null) {
-    console.log("\nSummary: the case files could not be loaded. Fix the error above and run this again.");
+  const content = await loadContent();
+  if (content === null) {
+    console.log("\nSummary: the content files could not be loaded. Fix the error above and run this again.");
     process.exitCode = 1;
     return;
   }
+  const { rawCases, rawConfig, rawSchedule } = content;
 
   const report = validateContent(rawCases, rawConfig, rawSchedule);
   let errorCount = report.errors.length;

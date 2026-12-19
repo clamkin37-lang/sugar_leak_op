@@ -82,7 +82,7 @@
       "title": "Mint ledger, torn page (recovered)",
       "timestamp": "3:20 PM",
       "locked": true,
-      "unlockKeywords": ["MINT LEDGER", "LEDGER", "PB-07"],
+      "unlockKeywords": ["MINT LEDGER", "LEDGER", "PB-07", "PB07"],
       "watermark": "RECOVERED / HALL RECYCLING BIN",
       "columns": ["Time", "Name", "Item", "Note"],
       "rows": [

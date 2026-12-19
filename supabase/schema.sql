@@ -33,3 +33,10 @@ create table if not exists public.custom_cases (
 -- server, which uses the secret key, can touch these tables.
 alter table public.scores enable row level security;
 alter table public.custom_cases enable row level security;
+
+-- The server's secret key runs as the service_role database role. Supabase
+-- used to give that role access to every new table by itself. Newer projects
+-- do not, and without it every leaderboard read and save fails with
+-- "permission denied". Granting it here works on both kinds of project.
+grant select, insert, update, delete on table public.scores to service_role;
+grant select, insert, update, delete on table public.custom_cases to service_role;

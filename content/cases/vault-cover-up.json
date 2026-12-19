@@ -79,7 +79,7 @@
       "title": "Lab Supply Log",
       "timestamp": "Gala Eve, 4:00 PM to midnight",
       "locked": true,
-      "unlockKeywords": ["SOUR_DUST", "green powder", "supply log"],
+      "unlockKeywords": ["SOUR_DUST", "green powder", "supply log", "supply", "lab supply", "TIN 2"],
       "columns": ["Out", "Item", "Signed out to", "Status"],
       "rows": [
         ["[[4:30 PM]]", "[[SOUR_DUST]], [[TIN 1]]", "[[Chef Mint]]", "{{c9|Tin 1 returned by [[Chef Mint]] at [[9:05 PM]]. Lid sealed. Back on the shelf.}}"],
@@ -95,7 +95,7 @@
       "title": "Badge Swipe Log, East Vault control room",
       "timestamp": "Gala Eve, 6:00 PM to midnight",
       "locked": true,
-      "unlockKeywords": ["OVERRIDE", "control room", "badge log"],
+      "unlockKeywords": ["OVERRIDE", "control room", "badge log", "badge"],
       "watermark": "SECURITY / INSPECTOR FUDGE ONLY",
       "columns": ["Time", "Badge", "Event"],
       "rows": [

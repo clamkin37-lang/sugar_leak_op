@@ -459,7 +459,7 @@ export function GameProvider({ tierId, children }: { tierId: string; children: R
         return { run: view, picks: [], notice: notify("info", "You already flagged that pair.") };
       }
       sfx.play("flag-correct");
-      const optional = (result as { required?: boolean }).required === false;
+      const optional = result.required === false;
       const text = optional
         ? "Good catch. That is a real contradiction, but the case does not turn on it."
         : view.canAccuse

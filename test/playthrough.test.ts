@@ -21,8 +21,7 @@ import { caseSchema, configSchema } from "@/lib/engine/schema";
 import type { CaseData, CaseFile } from "@/lib/engine/schema";
 import { buildSummary, formatClock } from "@/lib/engine/score";
 import type { Inline, PublicCase, PublicFile, Rich, RunState } from "@/lib/engine/types";
-import mintLedger from "../content/cases/mint-ledger.json";
-import vaultCoverUp from "../content/cases/vault-cover-up.json";
+import { rawCases } from "../content/cases/index";
 import rawConfig from "../content/config.json";
 
 /**
@@ -32,8 +31,8 @@ import rawConfig from "../content/config.json";
  */
 
 const config = configSchema.parse(rawConfig);
-// A new case file has to be added to this list. The first test fails until it is.
-const cases = [mintLedger, vaultCoverUp].map((raw) => caseSchema.parse(raw));
+// The same list the game serves, so a new case is played here as soon as it is added there.
+const cases = rawCases.map((raw) => caseSchema.parse(raw));
 
 const T0 = 1_800_000_000_000;
 const SEC = 1000;
@@ -164,12 +163,12 @@ function flagRequired(c: CaseData, start: RunState, now: number): RunState {
   return run;
 }
 
-/** Two visible claims that are not a pair in the answer key. */
-function decoyPair(c: CaseData, pub: PublicCase): [string, string] {
+/** Two visible claims that are not a pair in the answer key. Null for a tiny case where every pair is one. */
+function decoyPair(c: CaseData, pub: PublicCase): [string, string] | null {
   const real = new Set(c.solution.contradictions.map((entry) => pairKey(entry.claims[0], entry.claims[1])));
   const ids = claimIds(pub);
   for (const a of ids) for (const b of ids) if (a < b && !real.has(pairKey(a, b))) return [a, b];
-  throw new Error("Every pair of claims is in the answer key, so there is no wrong pair to try.");
+  return null;
 }
 
 // ---------------------------------------------------------------------------
@@ -222,7 +221,10 @@ function expectNoSecrets(c: CaseData, run: RunState, json: string): void {
 describe("case list", () => {
   it("covers every case file in content/cases", () => {
     const onDisk = readdirSync(new URL("../content/cases", import.meta.url)).filter((name) => name.endsWith(".json"));
-    expect(onDisk, "add the new case file to the list at the top of this test").toHaveLength(cases.length);
+    // A file that was saved but never listed is not in the game, and check-cases cannot see it.
+    expect(onDisk, "import the new case file in content/cases/index.ts and add it to the list there").toHaveLength(
+      cases.length,
+    );
   });
 
   it("uses the penalties from the brief", () => {
@@ -237,6 +239,12 @@ describe.each(cases)("case $id", (c) => {
   const start = newRun(c, DATE, T0);
   // Every file open, no bar filled. A shortcut for tests that are not about searching.
   const allOpen: RunState = { ...start, unlocked: lockedIds };
+  // A wrong pair to flag. A case with only two claims has none, and the two tests that need one are skipped.
+  const decoy = decoyPair(c, buildPublicCase(c, allOpen));
+  const wrongPair = (): [string, string] => {
+    if (decoy === null) throw new Error("Every pair of claims is in the answer key, so there is no wrong pair to try.");
+    return decoy;
+  };
 
   describe("honest playthrough", () => {
     it("is solvable using only what the open files show", () => {
@@ -338,8 +346,8 @@ describe.each(cases)("case $id", (c) => {
       expect(bars(buildPublicCase(c, miss.state)).filter((bar) => bar.v !== undefined)).toEqual([]);
     });
 
-    it("adds 30 seconds for a wrong contradiction", () => {
-      const [a, b] = decoyPair(c, buildPublicCase(c, allOpen));
+    it.runIf(decoy !== null)("adds 30 seconds for a wrong contradiction", () => {
+      const [a, b] = wrongPair();
       const miss = ok(applyContradiction(c, config, allOpen, a, b, T0));
       expect(miss).toMatchObject({ result: "wrong", addedPenaltySec: 30 });
       expect(miss.state.penaltySec).toBe(30);
@@ -366,8 +374,8 @@ describe.each(cases)("case $id", (c) => {
       expect(buildPublicCase(c, hinted.state).hints).toEqual([c.hints[0]]);
     });
 
-    it("melts under enough penalties, and a later solve is unranked", () => {
-      const [a, b] = decoyPair(c, buildPublicCase(c, allOpen));
+    it.runIf(decoy !== null)("melts under enough penalties, and a later solve is unranked", () => {
+      const [a, b] = wrongPair();
       // Wrong flags only. The clock itself never moves, so the penalties alone eat the time.
       let run = allOpen;
       for (let miss = 0; miss < Math.ceil(limitSec / 30); miss++) {
@@ -402,9 +410,9 @@ describe.each(cases)("case $id", (c) => {
       const visible = claimIds(buildPublicCase(c, read));
       for (const entry of c.solution.contradictions) {
         expect(visible).toEqual(expect.arrayContaining(entry.claims));
-        // Optional pairs are fair flags too: accepted, and never charged.
+        // Optional pairs are fair flags too: accepted, never charged, and marked as optional.
         const flagged = ok(applyContradiction(c, config, read, entry.claims[0], entry.claims[1], T0));
-        expect(flagged).toMatchObject({ result: "correct", addedPenaltySec: 0 });
+        expect(flagged).toMatchObject({ result: "correct", required: entry.required, addedPenaltySec: 0 });
       }
     });
 

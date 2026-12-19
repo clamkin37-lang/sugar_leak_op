@@ -7,11 +7,14 @@ const BAD_FORMAT = "Pick a name with 2 to 16 letters, numbers, spaces, _ or -.";
 const BLOCKED = "Pick a different name.";
 
 /**
- * Words kept off the leaderboard. Entries of five letters or more are matched
- * anywhere in the name. Shorter ones only match as a whole word or the whole
- * name, so "Scunthorpe", "Cassie" and "Peacock" still get through.
+ * Words kept off the leaderboard, in two lists.
+ *
+ * ANYWHERE words are caught anywhere in the name, after spaces, underscores
+ * and hyphens are removed: "superbitch99", "fuckthis", "f u c k off". A word
+ * goes here only when no innocent name contains it, even across a space
+ * ("Class Hat" holds "asshat", "Miles Lutz" holds "slut").
  */
-const BLOCKLIST = [
+const ANYWHERE = [
   "nigger",
   "nigga",
   "faggot",
@@ -24,12 +27,26 @@ const BLOCKLIST = [
   "pussy",
   "penis",
   "asshole",
-  "fucker",
-  "fuckin",
-  "fucked",
-  "fuckyou",
   "fuck",
+  "shitface",
+  "shithead",
+  "shithole",
+  "shitshow",
+  "bullshit",
+  "dipshit",
+  "holyshit",
+  "dickhead",
+  "cuntface",
+];
+
+/**
+ * WHOLE_WORD words only match a whole word or the whole name, with or without
+ * a plural "s", because innocent names contain them: "Scunthorpe", "Cassie",
+ * "Peacock", "Matsushita", "Harshit", "Slutsky", "Nazish".
+ */
+const WHOLE_WORD = new Set([
   "shit",
+  "shitty",
   "cunt",
   "cock",
   "dick",
@@ -41,15 +58,13 @@ const BLOCKLIST = [
   "dyke",
   "spic",
   "pedo",
+  "asshat",
   "ass",
   "fag",
   "cum",
   "kkk",
   "sex",
-];
-
-const LONG_WORDS = BLOCKLIST.filter((word) => word.length > 4);
-const SHORT_WORDS = new Set(BLOCKLIST.filter((word) => word.length <= 4));
+]);
 
 const LEET: Record<string, string> = {
   "0": "o",
@@ -83,9 +98,9 @@ function readings(text: string): string[] {
 }
 
 function isBlocked(nickname: string): boolean {
-  // The whole name with separators removed catches "b i t c h" and "f_u_c_k".
+  // The whole name with separators removed catches "b i t c h" and "f_u_c_k off".
   const whole = readings(nickname);
-  if (whole.some((text) => LONG_WORDS.some((word) => text.includes(word)))) return true;
+  if (whole.some((text) => ANYWHERE.some((word) => text.includes(word)))) return true;
 
   // Whole words. A capital after a lowercase letter starts a new word, as in "BigAss".
   const words = new Set(whole);
@@ -95,7 +110,9 @@ function isBlocked(nickname: string): boolean {
     for (const run of chunk.toLowerCase().split(/[^a-z]+/)) words.add(run);
   }
   for (const word of words) {
-    if (SHORT_WORDS.has(word)) return true;
+    if (WHOLE_WORD.has(word)) return true;
+    // A plural counts too: "sluts" and "nazis" are caught, "Slutsky" and "Nazish" are not.
+    if (word.endsWith("s") && WHOLE_WORD.has(word.slice(0, -1))) return true;
   }
   return false;
 }

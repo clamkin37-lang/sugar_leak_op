@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { MAX_GUESSES } from "@/lib/engine/game";
 import type { RunState } from "@/lib/engine/types";
 import { runStateSchema, signRun, verifyRun } from "./token";
 
@@ -218,7 +219,7 @@ describe("state shape, checked even when the signature is good", () => {
     ["fractional hints", { ...state, hints: 1.5 }],
     ["odd guess letters", { ...state, guesses: "RWX" }],
     ["lowercase guess letters", { ...state, guesses: "rw" }],
-    ["too many guesses", { ...state, guesses: "R".repeat(501) }],
+    ["too many guesses", { ...state, guesses: "R".repeat(MAX_GUESSES + 1) }],
     ["a list that is not a list", { ...state, unlocked: "LAB_SUPPLY_LOG" }],
     ["a list with a number in it", { ...state, redactions: [1] }],
     ["a list with an empty id", { ...state, contradictions: [""] }],
@@ -238,7 +239,8 @@ describe("state shape, checked even when the signature is good", () => {
       solvedAt: 0,
       penaltySec: 0,
       hints: 3,
-      guesses: "W".repeat(500),
+      // As many letters as the engine will ever write.
+      guesses: "W".repeat(MAX_GUESSES),
       redactions: Array.from({ length: 200 }, (_, i) => `r${i}`),
     };
     expect(verifyRun(forge(edge))).toEqual(edge);
