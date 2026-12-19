@@ -297,4 +297,5 @@ Content
 
 - Chase's order for today: backend first (engine, routes, tokens, scoring, leaderboard API), then git, Vercel and Supabase setup, then the frontend. UI work waits until the backend is in.
 - The team also has a full game manual (a PDF Chase shared, not kept in this public repo). Use it for cast, tone, case content and fairness rules. Where it disagrees with this brief on scope or features (Sugar ID accounts, the 10,000 point score, the single 15 minute format), this brief wins. Where it disagrees with the design rules on looks (the navy and purple desktop), the design rules win.
+- Chase moved the submission time to 4:00 PM ET. Every time gate in this brief shifts an hour earlier: skip the rest of M4 at 2:30 PM, start M5 by 2:45 PM. Freeze features at 3:30 PM and make the last deploy by 3:40 PM.
 - Decisions and open questions live in `TODO.md`.
