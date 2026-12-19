@@ -1,20 +1,510 @@
-/* Placeholder styles. The real UI follows the design rules in CLAUDE.md. */
+/*
+ * Shared styles for the whole site. Design rules: CLAUDE.md, "Design rules".
+ * Light theme only, white page, one brand color, 1px borders, small radius.
+ * Component-specific layout lives in CSS Modules next to each component.
+ */
+
 :root {
   color-scheme: light;
+
+  --font: var(--font-source-sans), "Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif;
+
+  --text: #222;
+  --muted: #5a5a5a;
+  --border: #ddd;
+  --border-strong: #bbb;
+  --gray: #f4f4f4;
+  --white: #fff;
+
+  /* The one brand color: Sugarworks purple. Header bar, links, primary button, active tab. */
+  --brand: #584391;
+  --brand-dark: #44337a;
+
+  /* Functional colors. Always paired with words, never used as decoration. */
+  --good: #1f6b34;
+  --bad: #b3261e;
+  --mark: #fff3bf;
+
+  --radius: 4px;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+
+  --container: 1140px;
+  --gutter: 16px;
+  --header-height: 52px;
 }
 
-html,
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
-  background: #fff;
-  color: #222;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  background: var(--white);
+  color: var(--text);
+  font-family: var(--font);
   font-size: 16px;
   line-height: 1.5;
 }
 
-main {
-  max-width: 1100px;
+h1,
+h2,
+h3 {
+  margin: 0 0 12px;
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+h1 {
+  font-size: 28px;
+}
+
+h2 {
+  font-size: 20px;
+  margin-top: 28px;
+}
+
+h3 {
+  font-size: 17px;
+  margin-top: 20px;
+}
+
+p {
+  margin: 0 0 12px;
+}
+
+ul,
+ol {
+  margin: 0 0 12px;
+  padding-left: 22px;
+}
+
+a {
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  color: var(--brand-dark);
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 20px 0;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* Layout */
+
+.container {
+  width: 100%;
+  max-width: var(--container);
   margin: 0 auto;
-  padding: 24px 16px;
+  padding: 0 var(--gutter);
+}
+
+.page {
+  padding-top: 24px;
+  padding-bottom: 48px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 14px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Buttons. One solid primary, outline secondary, and a button that looks like a link. */
+
+.btn {
+  display: inline-block;
+  min-height: 38px;
+  padding: 7px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: var(--gray);
+  color: var(--text);
+}
+
+.btn-primary {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--white);
+}
+
+.btn-primary:hover {
+  border-color: var(--brand-dark);
+  background: var(--brand-dark);
+  color: var(--white);
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--brand);
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.btn-link:hover {
+  color: var(--brand-dark);
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Forms. Label above the field. */
+
+.field {
+  margin: 0 0 14px;
+}
+
+.field label,
+.label {
+  display: block;
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.input,
+.select {
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+
+.input:focus,
+.select:focus {
+  outline: 2px solid var(--brand);
+  outline-offset: 0;
+  border-color: var(--brand);
+}
+
+.hint-text {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+fieldset {
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+
+.choice {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 4px 0;
+}
+
+.choice input {
+  margin-top: 5px;
+}
+
+/* Tables. Light gray header row, 1px row borders, compact rows. */
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.table th,
+.table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table thead th {
+  background: var(--gray);
+  border-top: 1px solid var(--border);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* Underline tabs */
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0 0 16px;
+  padding: 0;
+  border-bottom: 1px solid var(--border);
+  list-style: none;
+}
+
+.tabs a,
+.tabs button {
+  display: block;
+  margin-bottom: -1px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tabs a:hover,
+.tabs button:hover {
+  border-bottom-color: var(--border-strong);
+}
+
+.tabs [aria-current="page"],
+.tabs [aria-selected="true"] {
+  border-bottom-color: var(--brand);
+  color: var(--brand);
+}
+
+/* "Label: value" fact lists */
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  margin: 0 0 16px;
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+/* Breadcrumb */
+
+.breadcrumb {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.breadcrumb li {
+  display: inline;
+}
+
+.breadcrumb li + li::before {
+  content: "/";
+  margin: 0 6px;
+  color: var(--border-strong);
+}
+
+/* Plain bordered notices. The words carry the meaning, the left rule only helps scanning. */
+
+.notice {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+
+.notice-good {
+  border-left-color: var(--good);
+}
+
+.notice-bad {
+  border-left-color: var(--bad);
+}
+
+.notice p:last-child {
+  margin-bottom: 0;
+}
+
+.text-good {
+  color: var(--good);
+}
+
+.text-bad {
+  color: var(--bad);
+}
+
+/* Bordered section, used sparingly: a panel that needs a visible edge. */
+
+.panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+
+.panel-head {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--gray);
+  font-weight: 600;
+}
+
+.panel-body {
+  padding: 12px;
+}
+
+/* Site header and footer */
+
+.site-header {
+  background: var(--brand);
+  color: var(--white);
+}
+
+.site-header .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: var(--header-height);
+}
+
+.site-name {
+  color: var(--white);
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.site-name:hover {
+  color: var(--white);
+  text-decoration: underline;
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+}
+
+.site-nav a {
+  color: var(--white);
+  text-decoration: none;
+}
+
+.site-nav a:hover,
+.site-nav a[aria-current="page"] {
+  color: var(--white);
+  text-decoration: underline;
+}
+
+.site-header :focus-visible {
+  outline-color: var(--white);
+}
+
+.site-footer {
+  margin-top: 32px;
+  padding: 20px 0;
+  border-top: 1px solid var(--border);
+  background: var(--gray);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.site-footer p {
+  margin: 0 0 4px;
+}
+
+@media (max-width: 640px) {
+  h1 {
+    font-size: 24px;
+  }
+
+  .site-header .container {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
 }

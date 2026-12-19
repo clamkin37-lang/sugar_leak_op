@@ -15,7 +15,7 @@ Order today (Chase's call): backend first, then git, Vercel and Supabase, then t
 - [ ] Chase: switch the GitHub default branch to `main`
 - [x] Chase: imported the repo into Vercel
 - [x] Chase: added the three env vars in Vercel and redeployed. The Supabase URL is `https://ekcwzebwcaacvqkpgesp.supabase.co`. The secret key comes from the Supabase dashboard (Project Settings, API Keys).
-- [x] Live URL loads and `/api/health` shows the database configured and reachable and the session secret set (Chase confirmed 11:35 AM)
+- [x] Live URL loads and `/api/health` shows the database configured and reachable and the session secret set (confirmed by Chase)
 
 ### Backend (M1 to M3 server side, done before any UI)
 - [x] Case schema (zod), markup parser, secret stripping
