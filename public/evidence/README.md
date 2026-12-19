@@ -9,17 +9,20 @@ The list of photos the cases need, and what each one has to show, is in `CONTENT
 ## Photo rules
 
 - Format: JPG.
-- Size: 1280 by 720 pixels. That is 16:9, landscape (hold the phone sideways).
+- Size: 1280 by 720 pixels (16:9) or 1440 by 960 pixels (3:2). Landscape either way (hold the phone sideways).
+- The game shows the whole picture in its own shape and never crops it.
 - Weight: under 300 KB. Export at about 70 percent quality to get there.
 - Names: lowercase letters, numbers and dashes. No spaces. Example: `cctv-desk-02.jpg`.
 - The name must match the case file's `image` field exactly. The shot list in `CONTENT_GUIDE.md` gives the name for each photo.
-- Real photos only. No AI images.
+- Real photos, or art the team has approved. No AI images.
 - Do not add grain, a timestamp or a REC dot. The game adds those itself.
 - Ask before you photograph a person.
 - A clue must never hide only in the photo. If it matters, the caption says it too.
 - The photo must match its caption. Read the caption first. Do not show anything the caption says is not there, and do not leave out anything it says is there.
 
 Until a photo is here, the game shows a labeled placeholder.
+
+One picture is delivered and one is still wanted. The shot list in `CONTENT_GUIDE.md`, section 7, says which is which.
 
 ## How the name maps to the case file
 

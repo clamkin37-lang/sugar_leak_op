@@ -11,7 +11,11 @@
   margin: 0 0 16px;
 }
 
-/* The 16:9 frame */
+/*
+ * The frame. Once the photo has loaded, the component sets the frame to the photo's own
+ * shape, so the whole photo shows and no clue is cropped. 16:9 is only the shape of the
+ * empty frame: while the photo loads, and for the "not delivered yet" placeholder.
+ */
 
 .frame {
   position: relative;
@@ -36,7 +40,8 @@
   width: 100%;
   height: 100%;
   max-width: none;
-  object-fit: cover;
+  /* Never cover: if the frame and the photo ever differ in shape, the photo shrinks to fit instead of losing an edge. */
+  object-fit: contain;
 }
 
 /* The camera's on-screen display. Used in the frame and in the enlarged view. */
@@ -188,12 +193,12 @@
 }
 
 /*
- * The site's buttons are 36px tall on wide screens. On touch screens of any width these four get 40px.
+ * On touch screens of any width the photo's buttons are at least 44px tall.
  * The selector names the element as well so it wins over the shared .btn rule whatever order the styles load in.
  */
 @media (pointer: coarse) {
   button.control {
-    min-height: 40px;
+    min-height: 44px;
   }
 }
 
@@ -233,14 +238,15 @@
 }
 
 /*
- * The panel is sized so the 16:9 photo fits the window at 1x with both bars
+ * The panel is sized so the whole photo fits the window at 1x with both bars
  * showing: 132px is the dialog padding (32px) plus the two bars and borders (100px).
+ * --cctv-ratio is the photo's width divided by its height, set by the component.
  */
 .panel {
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: min(1200px, calc((100vh - 132px) * 16 / 9));
+  max-width: min(1200px, calc((100vh - 132px) * var(--cctv-ratio, 1.7778)));
   max-height: 100%;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
@@ -250,7 +256,7 @@
 /* The same sum with the height that follows a phone browser's sliding toolbars, where that unit exists. */
 @supports (height: 1dvh) {
   .panel {
-    max-width: min(1200px, calc((100dvh - 132px) * 16 / 9));
+    max-width: min(1200px, calc((100dvh - 132px) * var(--cctv-ratio, 1.7778)));
   }
 }
 
@@ -258,7 +264,7 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 6px 12px;
+  gap: 8px 12px;
   min-height: 49px;
   padding: 6px 12px;
   background: var(--white);
@@ -307,7 +313,7 @@
   position: relative;
   flex: 0 1 auto;
   min-height: 0;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: var(--cctv-ratio, 16 / 9);
   overflow: hidden;
   background: #111;
   touch-action: none;
@@ -351,7 +357,7 @@
 /* Phones and short windows: the dialog fills the screen and the photo gets all the room between the bars. */
 @media (max-width: 640px), (max-height: 520px) {
   button.control {
-    min-height: 40px;
+    min-height: 44px;
   }
 
   .lightbox {

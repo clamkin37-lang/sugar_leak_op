@@ -121,6 +121,24 @@ export const solutionSchema = z.strictObject({
   explanation: text.optional(),
 });
 
+/** The pictures a hint can show. Each one is a file in public/art, like hint-clock.svg. */
+export const HINT_ICONS = ["clock", "messages", "camera"] as const;
+
+/**
+ * A hint is plain text, or a group with the text plus a short title and a picture.
+ * Plain text hints show the old trace name and no picture.
+ */
+export const hintSchema = z.union([
+  text,
+  z.strictObject({
+    text,
+    /** A few words shown after the hint number, like "Look at the times". */
+    title: text.optional(),
+    /** The kind of evidence to look at. */
+    icon: z.enum(HINT_ICONS).optional(),
+  }),
+]);
+
 export const caseSchema = z.strictObject({
   id: caseIdSchema,
   title: text,
@@ -133,7 +151,7 @@ export const caseSchema = z.strictObject({
   draft: z.boolean().default(false),
   files: z.array(fileSchema).min(1, "A case needs at least one file"),
   /** Up to three nudges, weakest first. */
-  hints: z.array(text).max(3, "A case can have at most 3 hints").default([]),
+  hints: z.array(hintSchema).max(3, "A case can have at most 3 hints").default([]),
   accusation: z.strictObject({
     questions: z.array(accusationQuestionSchema).min(1, "The accusation needs at least one question"),
   }),
@@ -178,6 +196,8 @@ export const scheduleSchema = z.record(
 
 export type CaseData = z.infer<typeof caseSchema>;
 export type CaseFile = z.infer<typeof fileSchema>;
+export type CaseHint = z.infer<typeof hintSchema>;
+export type HintIcon = (typeof HINT_ICONS)[number];
 export type FileType = (typeof FILE_TYPES)[number];
 export type AccusationQuestion = z.infer<typeof accusationQuestionSchema>;
 export type Contradiction = z.infer<typeof contradictionSchema>;

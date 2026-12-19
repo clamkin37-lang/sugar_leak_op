@@ -16,6 +16,16 @@ export function normalizeKeyword(input: string): string {
 }
 
 /**
+ * The form unlock keywords are compared in: normalizeKeyword with every separator taken out,
+ * so a keyword matches however the player splits it. "PB07", "PB-07", "pb 07" and "pb_07"
+ * all become "pb07". "PB-06" becomes "pb06", so it stays a different word.
+ * The comparison is still exact. Nothing here is fuzzy: a misspelling never matches.
+ */
+export function keywordKey(input: string): string {
+  return normalizeKeyword(input).replace(/ /g, "");
+}
+
+/**
  * Normalizes a redaction or accusation answer: case-insensitive, trimmed,
  * repeated spaces collapsed, curly quotes straightened.
  */

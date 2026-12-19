@@ -1,16 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import type { PointerEvent } from "react";
+import type { CSSProperties, PointerEvent } from "react";
 import styles from "./CctvFrame.module.css";
 
 /**
- * A CCTV still. The photo sits in a 16:9 frame with a camera look drawn in CSS
- * on top of the unedited file: grain, scanlines, the camera name, the time and
- * a REC marker. The camera and time are repeated as plain text under the frame,
- * next to an "Enlarge photo" button that opens a lightbox with zoom and pan.
+ * A CCTV still. The whole photo shows in a frame of the photo's own shape, never
+ * cropped, with a camera look drawn in CSS on top of the unedited file: grain,
+ * scanlines, the camera name, the time and a REC marker. The camera and time are
+ * repeated as plain text under the frame, next to an "Enlarge photo" button that
+ * opens a lightbox with zoom, pan and reset. The lightbox also shows the whole photo.
  *
- * If the photo cannot be loaded, the frame shows a labeled placeholder and
+ * If the photo cannot be loaded, the frame shows a labeled placeholder (16:9) and
  * there is nothing to enlarge.
  *
  * The caption is not rendered here. The file viewer puts it under this component.
@@ -140,8 +141,8 @@ function Osd({ camera, timestamp }: { camera: string; timestamp: string }) {
 }
 
 export function CctvFrame({ src, alt, camera, timestamp }: CctvFrameProps) {
-  // What became of the photo, remembered together with the path it was for.
-  const [loaded, setLoaded] = useState<{ src: string; status: Status } | null>(() =>
+  // What became of the photo, and its real size once known, remembered together with the path it was for.
+  const [loaded, setLoaded] = useState<{ src: string; status: Status; size?: Size } | null>(() =>
     missingPhotos.has(src) ? { src, status: "missing" } : null,
   );
   // Set while the lightbox is open: the photo it shows and that photo's real size.
@@ -160,9 +161,17 @@ export function CctvFrame({ src, alt, camera, timestamp }: CctvFrameProps) {
   if (enlarged !== null && zoomSize === null) setEnlarged(null);
 
   const settle = useCallback(
-    (next: Status) => {
+    (next: Status, img?: HTMLImageElement | null) => {
       if (next === "missing") missingPhotos.add(src);
-      setLoaded((prev) => (prev && prev.src === src && prev.status === next ? prev : { src, status: next }));
+      const size =
+        next === "ready" && img && img.naturalWidth > 0 && img.naturalHeight > 0
+          ? { w: img.naturalWidth, h: img.naturalHeight }
+          : undefined;
+      setLoaded((prev) =>
+        prev && prev.src === src && prev.status === next && prev.size?.w === size?.w && prev.size?.h === size?.h
+          ? prev
+          : { src, status: next, size },
+      );
     },
     [src],
   );
@@ -172,7 +181,7 @@ export function CctvFrame({ src, alt, camera, timestamp }: CctvFrameProps) {
   const attachPhoto = useCallback(
     (img: HTMLImageElement | null) => {
       photoRef.current = img;
-      if (img && img.complete) settle(img.naturalWidth > 0 ? "ready" : "missing");
+      if (img && img.complete) settle(img.naturalWidth > 0 ? "ready" : "missing", img);
     },
     [settle],
   );
@@ -206,10 +215,17 @@ export function CctvFrame({ src, alt, camera, timestamp }: CctvFrameProps) {
     }
   }, [open]);
 
+  // The frame takes the photo's own shape, so nothing is cut off. Until the size is known it stays 16:9.
+  const photoSize = status === "ready" ? loaded?.size : undefined;
+  const frameStyle: CSSProperties | undefined = photoSize
+    ? { aspectRatio: `${photoSize.w} / ${photoSize.h}` }
+    : undefined;
+
   return (
     <div className={styles.root} data-status={status}>
       <div
         className={status === "ready" ? `${styles.frame} ${styles.frameReady}` : styles.frame}
+        style={frameStyle}
         onClick={status === "ready" ? openLightbox : undefined}
       >
         {status === "missing" ? (
@@ -228,7 +244,7 @@ export function CctvFrame({ src, alt, camera, timestamp }: CctvFrameProps) {
               src={src}
               alt={alt}
               draggable={false}
-              onLoad={() => settle("ready")}
+              onLoad={(event) => settle("ready", event.currentTarget)}
               onError={() => settle("missing")}
             />
             {status === "ready" && <Osd camera={camera} timestamp={timestamp} />}
@@ -374,6 +390,9 @@ function Lightbox({ src, alt, camera, timestamp, natural, titleId, onClose }: Li
     [zoomTo],
   );
 
+  /** Back to the whole photo, centered. */
+  const reset = useCallback(() => zoomTo({ zoom: MIN_ZOOM, x: 0, y: 0 }), [zoomTo]);
+
   const nudge = useCallback(
     (dx: number, dy: number) => {
       const now = view.current;
@@ -419,6 +438,9 @@ function Lightbox({ src, alt, camera, timestamp, natural, titleId, onClose }: Li
         case "_":
           step(-1);
           break;
+        case "0":
+          reset();
+          break;
         case "ArrowLeft":
           nudge(KEY_STEP, 0);
           break;
@@ -438,7 +460,7 @@ function Lightbox({ src, alt, camera, timestamp, natural, titleId, onClose }: Li
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [nudge, onClose, step]);
+  }, [nudge, onClose, reset, step]);
 
   /** Starts a two-finger zoom. It remembers the spot on the photo that sits between the fingers. */
   const pinchFrom = (stage: HTMLElement): Gesture | null => {
@@ -548,8 +570,11 @@ function Lightbox({ src, alt, camera, timestamp, natural, titleId, onClose }: Li
 
   const level = Number.isInteger(zoom) ? String(zoom) : zoom.toFixed(1);
 
+  // The stage takes the photo's own shape, so at 1x the whole photo fills it with nothing cut off.
+  const panelStyle = { "--cctv-ratio": String(naturalW / naturalH) } as CSSProperties;
+
   return (
-    <div ref={panelRef} className={styles.panel}>
+    <div ref={panelRef} className={styles.panel} style={panelStyle}>
       <div className={`${styles.bar} ${styles.head}`}>
         <h2 id={titleId} className={styles.title}>
           <span className="visually-hidden">Enlarged photo: </span>
@@ -582,6 +607,9 @@ function Lightbox({ src, alt, camera, timestamp, natural, titleId, onClose }: Li
         </button>
         <button type="button" className={`btn ${styles.control}`} aria-disabled={zoom <= MIN_ZOOM} onClick={() => step(-1)}>
           Zoom out
+        </button>
+        <button type="button" className={`btn ${styles.control}`} aria-disabled={zoom <= MIN_ZOOM} onClick={reset}>
+          Reset
         </button>
         <span className={styles.level} aria-live="polite">
           Zoom {level}x

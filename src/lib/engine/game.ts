@@ -1,8 +1,8 @@
 import { parseMarkup, summarizeMarkup } from "./markup";
-import { normalizeAnswer, normalizeKeyword, pairKey, splitPairKey } from "./normalize";
+import { keywordKey, normalizeAnswer, pairKey, splitPairKey } from "./normalize";
 import { richTextsOf, toPublicFile } from "./public";
-import type { CaseData, CaseFile, GameConfig } from "./schema";
-import type { CaseBriefing, GuessResult, PublicCase, PublicSolution, RunState, RunView } from "./types";
+import type { CaseData, CaseFile, CaseHint, GameConfig } from "./schema";
+import type { CaseBriefing, GuessResult, PublicCase, PublicHint, PublicSolution, RunState, RunView } from "./types";
 
 /**
  * The game rules as pure functions. Time is always passed in as `now`
@@ -143,6 +143,21 @@ export function openFiles(c: CaseData, state: RunState): CaseFile[] {
   return c.files.filter((file) => !file.locked || state.unlocked.includes(file.id));
 }
 
+/** A hint as the browser gets it. A hint written as plain text has no title and no picture. */
+export function toPublicHint(hint: CaseHint): PublicHint {
+  if (typeof hint === "string") return { text: hint };
+  return {
+    text: hint.text,
+    ...(hint.title !== undefined ? { title: hint.title } : {}),
+    ...(hint.icon !== undefined ? { icon: hint.icon } : {}),
+  };
+}
+
+/** The first `count` hints, in order. The rest never leave the server. */
+export function revealedHints(c: CaseData, count: number): PublicHint[] {
+  return c.hints.slice(0, Math.max(0, count)).map(toPublicHint);
+}
+
 /** Solved redaction id to the text shown in its place (the first accepted answer). */
 export function revealedRedactions(c: CaseData, state: RunState): Record<string, string> {
   const revealed: Record<string, string> = {};
@@ -209,7 +224,7 @@ export function buildPublicCase(c: CaseData, state: RunState): PublicCase {
     briefing: c.briefing,
     files: open.map((file) => toPublicFile(file, revealed)),
     lockedCount: c.files.length - open.length,
-    hints: c.hints.slice(0, state.hints),
+    hints: revealedHints(c, state.hints),
     accusation: { questions: c.accusation.questions },
     ...(state.solvedAt !== null && c.closing ? { closing: c.closing } : {}),
   };
@@ -254,18 +269,22 @@ export function canReveal(c: CaseData, config: GameConfig, state: RunState, now:
 // Actions
 // ---------------------------------------------------------------------------
 
-/** Unlocks every still-locked file with an exact keyword match. Free, and allowed after the solve. */
+/**
+ * Unlocks every still-locked file with an exact keyword match. Free, and allowed after the solve.
+ * Capitals, spaces, underscores and hyphens do not count (PB07, PB-07 and "pb 07" agree), but the
+ * rest must match letter for letter: a near miss or a misspelling opens nothing and costs nothing.
+ */
 export function applySearch(
   c: CaseData,
   state: RunState,
   query: string,
 ): { state: RunState; unlockedIds: string[] } {
-  const wanted = normalizeKeyword(query);
+  const wanted = keywordKey(query);
   const unlockedIds: string[] = [];
   if (wanted !== "") {
     for (const file of c.files) {
       if (!file.locked || state.unlocked.includes(file.id)) continue;
-      if (file.unlockKeywords.some((keyword) => normalizeKeyword(keyword) === wanted)) unlockedIds.push(file.id);
+      if (file.unlockKeywords.some((keyword) => keywordKey(keyword) === wanted)) unlockedIds.push(file.id);
     }
   }
   const next = copyState(state);
@@ -392,12 +411,12 @@ export function applyHint(
   config: GameConfig,
   state: RunState,
   _now: number,
-): { ok: true; state: RunState; hints: string[]; addedPenaltySec: number } | EngineError {
+): { ok: true; state: RunState; hints: PublicHint[]; addedPenaltySec: number } | EngineError {
   if (state.solvedAt !== null) return fail("solved", CASE_CLOSED);
   if (state.hints >= c.hints.length) return fail("no_hints", "No traces left. The trail has gone cold.");
   const added = config.penalties.hint;
   const hints = state.hints + 1;
   // Hints cost time but are not guesses, so the share row stays untouched.
   const next: RunState = { ...copyState(state), hints, penaltySec: state.penaltySec + added };
-  return { ok: true, state: next, hints: c.hints.slice(0, hints), addedPenaltySec: added };
+  return { ok: true, state: next, hints: revealedHints(c, hints), addedPenaltySec: added };
 }

@@ -11,6 +11,7 @@ import {
   canReveal,
   limitSecFor,
   newRun,
+  toPublicHint,
   viewRun,
 } from "@/lib/engine/game";
 import type { EngineError } from "@/lib/engine/game";
@@ -198,6 +199,12 @@ function sealedEvidence(c: CaseData, run: RunState): string[] {
     .filter((piece) => !saidOpenly.includes(piece));
 }
 
+/** Every piece of text a hint carries: its text, and its title when it has one. */
+function hintTexts(hint: CaseData["hints"][number]): string[] {
+  if (typeof hint === "string") return [hint];
+  return hint.title ? [hint.text, hint.title] : [hint.text];
+}
+
 /** Fails if a payload carries the answer key, a keyword list, an unused hint or sealed evidence. */
 function expectNoSecrets(c: CaseData, run: RunState, json: string): void {
   // With the quotes, these match the JSON keys only, not the same word in a story.
@@ -208,7 +215,7 @@ function expectNoSecrets(c: CaseData, run: RunState, json: string): void {
     ...c.solution.contradictions.map((entry) => JSON.stringify(entry.claims)),
     ...c.solution.contradictions.flatMap((entry) => (entry.note ? [inJson(entry.note)] : [])),
     ...(c.solution.explanation ? [inJson(c.solution.explanation)] : []),
-    ...c.hints.slice(run.hints).map(inJson),
+    ...c.hints.slice(run.hints).flatMap(hintTexts).map(inJson),
     ...sealedEvidence(c, run),
   ];
   for (const secret of secrets) expect(json).not.toContain(secret);
@@ -228,7 +235,7 @@ describe("case list", () => {
   });
 
   it("uses the penalties from the brief", () => {
-    expect(config.penalties).toEqual({ redaction: 15, contradiction: 30, accusation: 60, hint: 60 });
+    expect(config.penalties).toEqual({ redaction: 15, contradiction: 30, accusation: 60, hint: 30 });
   });
 });
 
@@ -367,11 +374,11 @@ describe.each(cases)("case $id", (c) => {
       }
     });
 
-    it.runIf(c.hints.length > 0)("adds 60 seconds for a hint", () => {
+    it.runIf(c.hints.length > 0)("adds 30 seconds for a hint", () => {
       const hinted = ok(applyHint(c, config, start, T0));
-      expect(hinted).toMatchObject({ hints: [c.hints[0]], addedPenaltySec: 60 });
-      expect(hinted.state).toMatchObject({ penaltySec: 60, hints: 1, guesses: "" });
-      expect(buildPublicCase(c, hinted.state).hints).toEqual([c.hints[0]]);
+      expect(hinted).toMatchObject({ hints: [toPublicHint(c.hints[0])], addedPenaltySec: 30 });
+      expect(hinted.state).toMatchObject({ penaltySec: 30, hints: 1, guesses: "" });
+      expect(buildPublicCase(c, hinted.state).hints).toEqual([toPublicHint(c.hints[0])]);
     });
 
     it.runIf(decoy !== null)("melts under enough penalties, and a later solve is unranked", () => {

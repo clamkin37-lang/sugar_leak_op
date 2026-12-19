@@ -169,8 +169,8 @@ describe("resolveDay", () => {
       { id: "chewy", label: "Chewy", timeLimitSec: 600 },
       { id: "hard", label: "Hard to Crack", timeLimitSec: 900 },
     ],
-    penalties: { redaction: 15, contradiction: 30, accusation: 60, hint: 60 },
-    rankBadges: [{ maxRank: null, label: "Gumdrop" }],
+    penalties: { redaction: 15, contradiction: 30, accusation: 60, hint: 30 },
+    rankBadges: [{ maxRank: null, label: "Detective" }],
     hintTraces: ["Sticky fingerprint"],
     share: { right: "R", wrong: "W" },
   };

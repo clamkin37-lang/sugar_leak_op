@@ -14,8 +14,8 @@ const config: GameConfig = {
     { id: "quick", label: "Quick to Melt", timeLimitSec: 300 },
     { id: "chewy", label: "Chewy", timeLimitSec: 600 },
   ],
-  penalties: { redaction: 15, contradiction: 30, accusation: 60, hint: 60 },
-  rankBadges: [{ maxRank: null, label: "Gumdrop" }],
+  penalties: { redaction: 15, contradiction: 30, accusation: 60, hint: 30 },
+  rankBadges: [{ maxRank: null, label: "Detective" }],
   hintTraces: ["Sticky fingerprint"],
   share: { right: "R", wrong: "W" },
 };
@@ -62,7 +62,8 @@ function goodCase() {
         body: "The tin sits in room [[B12]]. Badge code is GUMDROP 7.",
       },
     ],
-    hints: ["Read the chat.", "Check the camera.", "Compare the times."],
+    // A hint is plain text or a group, so the tests can swap in either.
+    hints: ["Read the chat.", "Check the camera.", "Compare the times."] as (string | Record<string, string>)[],
     accusation: {
       questions: [{ id: "who", prompt: "Who took the tin?", options: ["Chef Mint", "Dot"] }],
     },
@@ -696,6 +697,36 @@ describe("validateCase", () => {
       expect(report.errors).toEqual([]);
       expect(report.warnings).toEqual([
         'Case "test-tin", solution.contradictions: there is no required contradiction, so the accusation is open from the start.',
+      ]);
+    });
+
+    it("accepts a hint with a title and a picture next to plain text hints", () => {
+      const report = check((raw) => {
+        raw.hints = [{ text: "Read the chat.", title: "Read the claims", icon: "messages" }, { text: "Check the camera." }, "Compare the times."];
+      });
+      expect(report.errors).toEqual([]);
+      expect(report.warnings).toEqual([]);
+    });
+
+    it("explains a hint of the wrong shape in plain words", () => {
+      const report = check((raw) => {
+        raw.hints = [{ text: "Read the chat.", icon: "magnifier" }, { title: "No text" }, "Compare the times."];
+      });
+      const shape =
+        'a hint is text in quotes, or a group like { "text": "...", "title": "...", "icon": "clock" }. The text is required. The icon is one of: clock, messages, camera.';
+      expect(report.errors).toEqual([
+        `Case "test-tin", hints[0] (item 1): ${shape}`,
+        `Case "test-tin", hints[1] (item 2): ${shape}`,
+      ]);
+    });
+
+    it("checks the text and the title of a hint for markup and em dashes", () => {
+      const report = check((raw) => {
+        raw.hints = [{ text: "Ask [[Chef Mint]].", title: `Read ${EM_DASH} the claims` }, "Check the camera.", "Compare the times."];
+      });
+      expect(report.errors).toEqual([
+        `Case "test-tin", hints[0] (item 1) > text: ${PLAIN_ONLY}`,
+        'Case "test-tin", hints[0] (item 1) > title: there is an em dash (the long dash) here. Use a period, comma or colon instead.',
       ]);
     });
 

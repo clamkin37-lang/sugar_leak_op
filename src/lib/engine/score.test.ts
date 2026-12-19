@@ -17,12 +17,12 @@ const config = configSchema.parse({
     { id: "quick", label: "Quick to Melt", timeLimitSec: 300 },
     { id: "chewy", label: "Chewy", timeLimitSec: 600 },
   ],
-  penalties: { redaction: 15, contradiction: 30, accusation: 60, hint: 60 },
+  penalties: { redaction: 15, contradiction: 30, accusation: 60, hint: 30 },
   rankBadges: [
-    { maxRank: 1, label: "Golden Truffle" },
-    { maxRank: 3, label: "Silver Wrapper" },
-    { maxRank: 10, label: "Peppermint Sleuth" },
-    { maxRank: null, label: "Gumdrop" },
+    { maxRank: 1, label: "Chief Investigator" },
+    { maxRank: 3, label: "Master Detective" },
+    { maxRank: 10, label: "Senior Detective" },
+    { maxRank: null, label: "Detective" },
   ],
   hintTraces: ["Sticky fingerprint"],
   share,
@@ -96,34 +96,34 @@ describe("badgeFor", () => {
   const badges = config.rankBadges;
 
   it("gives the first badge whose maxRank covers the rank", () => {
-    expect(badgeFor(1, badges)).toBe("Golden Truffle");
-    expect(badgeFor(2, badges)).toBe("Silver Wrapper");
-    expect(badgeFor(3, badges)).toBe("Silver Wrapper");
-    expect(badgeFor(4, badges)).toBe("Peppermint Sleuth");
-    expect(badgeFor(10, badges)).toBe("Peppermint Sleuth");
+    expect(badgeFor(1, badges)).toBe("Chief Investigator");
+    expect(badgeFor(2, badges)).toBe("Master Detective");
+    expect(badgeFor(3, badges)).toBe("Master Detective");
+    expect(badgeFor(4, badges)).toBe("Senior Detective");
+    expect(badgeFor(10, badges)).toBe("Senior Detective");
   });
 
   it("gives the catch-all badge to everyone else", () => {
-    expect(badgeFor(11, badges)).toBe("Gumdrop");
-    expect(badgeFor(5000, badges)).toBe("Gumdrop");
+    expect(badgeFor(11, badges)).toBe("Detective");
+    expect(badgeFor(5000, badges)).toBe("Detective");
   });
 
   it("finds the catch-all badge even when it is not listed last", () => {
     const shuffled = [
-      { maxRank: null, label: "Gumdrop" },
-      { maxRank: 3, label: "Silver Wrapper" },
+      { maxRank: null, label: "Detective" },
+      { maxRank: 3, label: "Master Detective" },
     ];
-    expect(badgeFor(2, shuffled)).toBe("Silver Wrapper");
-    expect(badgeFor(9, shuffled)).toBe("Gumdrop");
+    expect(badgeFor(2, shuffled)).toBe("Master Detective");
+    expect(badgeFor(9, shuffled)).toBe("Detective");
   });
 
   it("falls back to the last badge when there is no catch-all", () => {
     const noCatchAll = [
-      { maxRank: 1, label: "Golden Truffle" },
-      { maxRank: 3, label: "Silver Wrapper" },
+      { maxRank: 1, label: "Chief Investigator" },
+      { maxRank: 3, label: "Master Detective" },
     ];
-    expect(badgeFor(3, noCatchAll)).toBe("Silver Wrapper");
-    expect(badgeFor(40, noCatchAll)).toBe("Silver Wrapper");
+    expect(badgeFor(3, noCatchAll)).toBe("Master Detective");
+    expect(badgeFor(40, noCatchAll)).toBe("Master Detective");
   });
 });
 
